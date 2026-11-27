@@ -354,6 +354,22 @@ function placeResult(a,b,result){
   if(low(result)===low(CHALLENGE))completeChallenge();
   if(discover(result)){newest=result;renderSidebar();toast(`Neu entdeckt: ${emojiOf(result)} ${displayName(result)}`);}
 }
+// ===== Verwandte Wörter =====
+// Diese Wörter haben (wenn es kein eigenes Rezept gibt) die gleichen Rezepte wie ihr Stammwort.
+const ALIASES={
+  "Tanucrack":"Tanish","Tanujackson":"Tanish",
+  "Santicrack":"Santosh","Currysantosh":"Santosh",
+  "Aishiiiiicrack":"Aishiiiii",
+  "Fattyhema":"Hema","Hemacrack":"Hema",
+  "Chanteiacrack":"Chanteia",
+  "Sabbicrack":"Theo Sabbioni"
+};
+function aliasBase(n){for(const [k,v] of Object.entries(ALIASES))if(low(resolveId(k))===low(n))return resolveId(v);return null;}
+function aliasLookup(A,B){
+  const a0=aliasBase(A),b0=aliasBase(B);
+  for(const [x,y] of [[a0,B],[A,b0],[a0,b0]])if(x&&y){const r=lookup(x,y);if(r)return r;}
+  return null;
+}
 // ===== Crack-Regel =====
 // Crack + Wort = "Wort" + "crack" – ausser das Wort hat schon "crack" drin oder steht auf der Sperrliste.
 const CRACK="crack";
@@ -415,6 +431,8 @@ function combine(a,b){
   const cx=crackTarget(A,B);
   if(cx===null){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast("Da passiert nichts…");return;}
   if(cx){autoCrack(cx,a,b);return;}
+  const ar=aliasLookup(A,B);
+  if(ar){placeResult(a,b,ar);return;}
   if(!isCustom(A)&&!isCustom(B)){
     b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast("Da passiert nichts…");return;
   }
