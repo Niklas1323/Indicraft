@@ -1,0 +1,582 @@
+{
+ "saved": "2026-11-27",
+ "words": {
+  "w01045bed34d229e9": {
+   "emoji": "😮‍💨",
+   "name": "Blowycrack",
+   "start": false,
+   "updated": "2026-11-27T21:34:23.152Z"
+  },
+  "w0276ac8bf48c858c": {
+   "emoji": "🏫",
+   "name": "Lettewiesen",
+   "start": true,
+   "updated": "2026-11-27T21:14:04.108Z"
+  },
+  "w0a80cf29c2fdb029": {
+   "emoji": "✨",
+   "name": "Aishiiiiicrack",
+   "start": false,
+   "updated": "2026-11-27T21:35:15.411Z"
+  },
+  "w1ac5549afe31cf00": {
+   "emoji": "🇮🇳",
+   "name": "Indicrack",
+   "start": false,
+   "updated": "2026-11-27T21:12:20.018Z"
+  },
+  "w2a13d62b676e7106": {
+   "emoji": "💻",
+   "name": "Laptophochtragesklave",
+   "start": false,
+   "updated": "2026-11-27T21:21:26.033Z"
+  },
+  "w2f91dea60c6b93a5": {
+   "emoji": "🌸",
+   "name": "Mommycrack",
+   "start": false,
+   "updated": "2026-11-27T21:20:17.919Z"
+  },
+  "w35c74177b8def141": {
+   "emoji": "✨",
+   "name": "Fattycrack",
+   "start": false,
+   "updated": "2026-11-27T21:48:10.651Z"
+  },
+  "w3c959eb01f009c04": {
+   "emoji": "✨",
+   "name": "Chanteiacrack",
+   "start": false,
+   "updated": "2026-11-27T21:22:38.171Z"
+  },
+  "w3cb39e7c444cca43": {
+   "emoji": "✨",
+   "name": "Ishancrack",
+   "start": false,
+   "updated": "2026-11-27T21:22:58.395Z"
+  },
+  "w45e9fc5bdbe3734a": {
+   "emoji": "✨",
+   "name": "Sabbicrack",
+   "start": false,
+   "updated": "2026-11-27T21:08:58.951Z"
+  },
+  "w471c506622447680": {
+   "emoji": "✨",
+   "name": "Santicrack",
+   "start": false,
+   "updated": "2026-11-27T21:15:57.349Z"
+  },
+  "w4a4d9c098aa29884": {
+   "emoji": "💃✨",
+   "name": "Dancycrack",
+   "start": false,
+   "updated": "2026-11-27T21:24:09.942Z"
+  },
+  "w4e84cb40be4394a5": {
+   "emoji": "🌖",
+   "name": "Moonwalk",
+   "start": false,
+   "updated": "2026-11-27T21:24:26.409Z"
+  },
+  "w59991b973e37fb3b": {
+   "emoji": "💦",
+   "name": "Jaxxen",
+   "start": false,
+   "updated": "2026-11-27T21:58:12.668Z"
+  },
+  "w599b541f6584d8fe": {
+   "emoji": "♥️",
+   "name": "Opfikon",
+   "start": true,
+   "updated": "2026-11-27T21:16:19.222Z"
+  },
+  "w6e09fcf45bfb4604": {
+   "emoji": "💅",
+   "name": "Girlycrack",
+   "start": false,
+   "updated": "2026-11-27T21:22:18.433Z"
+  },
+  "w6fa8be7877d5ad21": {
+   "emoji": "✉️🦁",
+   "name": "Absenzen am Wochenende",
+   "start": false,
+   "updated": "2026-11-27T21:40:04.622Z"
+  },
+  "w7c6a14186c680efb": {
+   "emoji": "✨",
+   "name": "Andycrack",
+   "start": false,
+   "updated": "2026-11-27T21:26:06.768Z"
+  },
+  "w7d308eb7e935fcf0": {
+   "emoji": "✨",
+   "label": "Aisha-puh-eating-contest",
+   "name": "Aisha-puh-eating-contets",
+   "start": false,
+   "updated": "2026-11-27T21:34:58.979Z"
+  },
+  "w7e5b11dab29c51e8": {
+   "emoji": "🍛",
+   "name": "Currysantosh",
+   "start": false,
+   "updated": "2026-11-27T21:27:13.237Z"
+  },
+  "w82684e30cc7c33ec": {
+   "emoji": "🤫",
+   "name": "Chanteia",
+   "start": true,
+   "updated": "2026-11-27T20:10:55.118Z"
+  },
+  "w866e4d880fdb445b": {
+   "emoji": "😮‍💨",
+   "name": "Tanublowy",
+   "start": false,
+   "updated": "2026-11-27T21:59:00.605Z"
+  },
+  "w98fd241286311492": {
+   "emoji": "🫄",
+   "name": "Santosh",
+   "start": true,
+   "updated": "2026-11-27T21:20:52.918Z"
+  },
+  "w992ad915e9456c79": {
+   "emoji": "✨",
+   "name": "Crack",
+   "start": true,
+   "updated": "2026-11-27T21:08:18.886Z"
+  },
+  "w9ec1a1fdb702366c": {
+   "emoji": "💬",
+   "name": "Klapp Nachricht",
+   "start": false,
+   "updated": "2026-11-27T21:39:26.042Z"
+  },
+  "wa25b8bfc8638dff7": {
+   "emoji": "🎸",
+   "name": "Tanujacksoncrack",
+   "start": false,
+   "updated": "2026-11-27T21:48:45.872Z"
+  },
+  "wa65ab148d1f60139": {
+   "emoji": "🌸",
+   "name": "Fattyhema",
+   "start": false,
+   "updated": "2026-11-27T21:26:40.894Z"
+  },
+  "waae39ee0808f18c1": {
+   "emoji": "✨",
+   "name": "Kiddiecrack",
+   "start": false,
+   "updated": "2026-11-27T21:02:19.018Z"
+  },
+  "wb37b0e70a61375b0": {
+   "emoji": "🇮🇳",
+   "name": "Bandicrack",
+   "start": false,
+   "updated": "2026-11-27T21:21:42.713Z"
+  },
+  "wb403ba8d0e72ded2": {
+   "emoji": "🎸",
+   "label": "Tanujackson",
+   "name": "Michaltanu",
+   "start": false,
+   "updated": "2026-11-27T21:35:46.088Z"
+  },
+  "wbe6895c4a5f9f6c0": {
+   "emoji": "🌸",
+   "name": "Hemacrack",
+   "start": false,
+   "updated": "2026-11-27T21:25:35.823Z"
+  },
+  "wc2137ee60503f72e": {
+   "emoji": "🦁",
+   "name": "Theo Sabbioni",
+   "start": true,
+   "updated": "2026-11-27T18:55:16.000Z"
+  },
+  "wc48dc231ee16903b": {
+   "emoji": "🌸",
+   "name": "Fattyhemacrack",
+   "start": false,
+   "updated": "2026-11-27T21:49:39.143Z"
+  },
+  "wc4c7d14a1a97ef3c": {
+   "emoji": "🍛",
+   "name": "Currysantoshcrack",
+   "start": false,
+   "updated": "2026-11-27T21:48:34.844Z"
+  },
+  "wc661d458f2f8b489": {
+   "emoji": "✨",
+   "name": "Tanucrack",
+   "start": false,
+   "updated": "2026-11-27T21:08:07.943Z"
+  },
+  "wc7283436f8efe98f": {
+   "emoji": "📄",
+   "name": "Zeugniss",
+   "start": false,
+   "updated": "2026-11-27T21:14:50.511Z"
+  },
+  "wc9f1d8e883be5e51": {
+   "emoji": "✨",
+   "name": "Fatty",
+   "start": false,
+   "updated": "2026-11-27T21:26:14.026Z"
+  },
+  "wd4714ee728c4de1b": {
+   "emoji": "✨",
+   "label": "Aishiiiii",
+   "name": "Aisha",
+   "start": true,
+   "updated": "2026-11-27T20:28:11.874Z"
+  },
+  "wd8941ac0e4909704": {
+   "emoji": "🌸",
+   "name": "Hema",
+   "start": true,
+   "updated": "2026-11-27T20:32:18.699Z"
+  },
+  "we3f0c62d2bde1aa1": {
+   "emoji": "🫄",
+   "label": "Daddycrack",
+   "name": "Santibandicrack",
+   "start": false,
+   "updated": "2026-11-27T21:20:55.788Z"
+  },
+  "we77f7217fad09ee7": {
+   "emoji": "🥸",
+   "label": "Tanish",
+   "name": "Tanisch",
+   "start": true,
+   "updated": "2026-11-27T20:33:14.353Z"
+  },
+  "weee764d6e4a56ddf": {
+   "emoji": "💻",
+   "name": "Laptop",
+   "start": false,
+   "updated": "2026-11-27T21:12:37.421Z"
+  },
+  "wfd7228ca89bea2ff": {
+   "emoji": "💵",
+   "name": "UBS Manager",
+   "start": false,
+   "updated": "2026-11-27T21:15:22.429Z"
+  },
+  "wff44fd160915c20a": {
+   "emoji": "✨",
+   "name": "Chanteiaaishiiicrackkkkk",
+   "start": false,
+   "updated": "2026-11-27T21:13:28.492Z"
+  }
+ },
+ "recipes": {
+  "r03e369d6a76776ec": {
+   "a": "Andycrack",
+   "b": "Andycrack",
+   "created": "2026-11-27T21:26:14.278Z",
+   "result": "Fatty"
+  },
+  "r06caf8d9c5386b5b": {
+   "a": "Chanteia",
+   "b": "Crack",
+   "created": "2026-11-27T21:09:26.614Z",
+   "result": "Chanteiacrack"
+  },
+  "r0c7ea4339174dbb8": {
+   "a": "Currysantosh",
+   "b": "Crack",
+   "created": "2026-11-27T21:48:35.186Z",
+   "result": "Currysantoshcrack"
+  },
+  "r0d4f3c203684505a": {
+   "a": "Hema",
+   "b": "Lettewiesen",
+   "created": "2026-11-27T21:14:40.983Z",
+   "result": "Zeugniss"
+  },
+  "r0e2c9d28c6a69dc8": {
+   "a": "Fattyhema",
+   "b": "Crack",
+   "created": "2026-11-27T21:49:39.385Z",
+   "result": "Fattyhemacrack"
+  },
+  "r10843218ad97c874": {
+   "a": "Tanisch",
+   "b": "Moonwalk",
+   "created": "2026-11-27T21:24:50.486Z",
+   "result": "Michaltanu"
+  },
+  "r22a7e6572b5f1e78": {
+   "a": "Santosh",
+   "b": "Theo Sabbioni",
+   "created": "2026-11-27T21:39:26.285Z",
+   "result": "Klapp Nachricht"
+  },
+  "r238471db6719e1ec": {
+   "a": "Moonwalk",
+   "b": "Moonwalk",
+   "created": "2026-11-27T21:35:39.151Z",
+   "result": "Michaltanu"
+  },
+  "r2837df2a960ea944": {
+   "a": "Tanisch",
+   "b": "Chanteia",
+   "created": "2026-11-27T21:02:19.382Z",
+   "result": "Kiddiecrack"
+  },
+  "r2a346703be03a06a": {
+   "a": "Tanisch",
+   "b": "Santosh",
+   "created": "2026-11-27T21:16:55.450Z",
+   "result": "Santibandicrack"
+  },
+  "r2cd7de0e5a065fbf": {
+   "a": "Aisha",
+   "b": "Crack",
+   "created": "2026-11-27T21:08:37.666Z",
+   "result": "Aishiiiiicrack"
+  },
+  "r30b502e73019f1aa": {
+   "a": "Crack",
+   "b": "Crack",
+   "created": "2026-11-27T21:11:52.327Z",
+   "result": "Bandicrack"
+  },
+  "r32acd99b81fb32c9": {
+   "a": "Fatty",
+   "b": "Crack",
+   "created": "2026-11-27T21:48:10.870Z",
+   "result": "Fattycrack"
+  },
+  "r32da057bf58c5e98": {
+   "a": "Dancycrack",
+   "b": "Dancycrack",
+   "created": "2026-11-27T21:24:26.727Z",
+   "result": "Moonwalk"
+  },
+  "r3a3c6f578d733353": {
+   "a": "Hema",
+   "b": "Hema",
+   "created": "2026-11-27T21:16:09.668Z",
+   "result": "Hemacrack"
+  },
+  "r3b992412db56ec3c": {
+   "a": "Santosh",
+   "b": "Laptop",
+   "created": "2026-11-27T21:15:22.683Z",
+   "result": "UBS Manager"
+  },
+  "r4510b5728be189b5": {
+   "a": "Tanucrack",
+   "b": "Aishiiiiicrack",
+   "created": "2026-11-27T21:13:08.205Z",
+   "result": "Bandicrack"
+  },
+  "r465636d8740377d2": {
+   "a": "Hema",
+   "b": "Theo Sabbioni",
+   "created": "2026-11-27T21:39:18.053Z",
+   "result": "Klapp Nachricht"
+  },
+  "r532caf874119f8e5": {
+   "a": "Michaltanu",
+   "b": "Crack",
+   "created": "2026-11-27T21:48:46.145Z",
+   "result": "Tanujacksoncrack"
+  },
+  "r55d7f16d78c40c0b": {
+   "a": "Crack",
+   "b": "Theo Sabbioni",
+   "created": "2026-11-27T21:08:59.264Z",
+   "result": "Sabbicrack"
+  },
+  "r5b6d8ceef23eda3f": {
+   "a": "Opfikon",
+   "b": "Opfikon",
+   "created": "2026-11-27T21:10:26.618Z",
+   "result": "Lettewiesen"
+  },
+  "r5ddf3d3ab0914604": {
+   "a": "Blowycrack",
+   "b": "Tanisch",
+   "created": "2026-11-27T21:59:00.968Z",
+   "result": "Tanublowy"
+  },
+  "r66f014b695d5d428": {
+   "a": "Chanteia",
+   "b": "Chanteia",
+   "created": "2026-11-27T21:22:58.686Z",
+   "result": "Ishancrack"
+  },
+  "r69dba0325df334de": {
+   "a": "Blowycrack",
+   "b": "Blowycrack",
+   "created": "2026-11-27T21:34:50.503Z",
+   "result": "Aisha-puh-eating-contets"
+  },
+  "r6c3e896c73701e07": {
+   "a": "Chanteia",
+   "b": "Bandicrack",
+   "created": "2026-11-27T21:22:38.405Z",
+   "result": "Chanteiacrack"
+  },
+  "r6d83dd986e820f4a": {
+   "a": "Santibandicrack",
+   "b": "Mommycrack",
+   "created": "2026-11-27T21:34:23.383Z",
+   "result": "Blowycrack"
+  },
+  "r7632f637c1ac7d88": {
+   "a": "Theo Sabbioni",
+   "b": "Tanisch",
+   "created": "2026-11-27T21:11:17.923Z",
+   "result": "Laptophochtragesklave"
+  },
+  "r78a2075a0f8d273d": {
+   "a": "Crack",
+   "b": "Tanisch",
+   "created": "2026-11-27T21:08:08.272Z",
+   "result": "Tanucrack"
+  },
+  "r8db4ade79f5b1aa3": {
+   "a": "Lettewiesen",
+   "b": "Lettewiesen",
+   "created": "2026-11-27T21:16:19.500Z",
+   "result": "Opfikon"
+  },
+  "r9ed552af3469f695": {
+   "a": "Bandicrack",
+   "b": "Bandicrack",
+   "created": "2026-11-27T21:26:07.003Z",
+   "result": "Andycrack"
+  },
+  "raad7a26c3e6317a5": {
+   "a": "Santosh",
+   "b": "Crack",
+   "created": "2026-11-27T21:09:12.581Z",
+   "result": "Santicrack"
+  },
+  "raf203e2de21b6200": {
+   "a": "Fatty",
+   "b": "Hemacrack",
+   "created": "2026-11-27T21:26:41.212Z",
+   "result": "Fattyhema"
+  },
+  "rb4642876f03c76b9": {
+   "a": "Girlycrack",
+   "b": "Bandicrack",
+   "created": "2026-11-27T21:25:36.080Z",
+   "result": "Hemacrack"
+  },
+  "rb6c2c6188f7a56e4": {
+   "a": "Santosh",
+   "b": "Fatty",
+   "created": "2026-11-27T21:27:13.514Z",
+   "result": "Currysantosh"
+  },
+  "rb9c3fc68d424f6d6": {
+   "a": "Klapp Nachricht",
+   "b": "Klapp Nachricht",
+   "created": "2026-11-27T21:40:04.899Z",
+   "result": "Absenzen am Wochenende"
+  },
+  "rc2d0ac6dc9a37876": {
+   "a": "Tanisch",
+   "b": "Girlycrack",
+   "created": "2026-11-27T21:22:28.884Z",
+   "result": "Aishiiiiicrack"
+  },
+  "rc30f3632d84121de": {
+   "a": "Tanisch",
+   "b": "Laptop",
+   "created": "2026-11-27T21:21:26.313Z",
+   "result": "Laptophochtragesklave"
+  },
+  "rd1bb273699e83a38": {
+   "a": "Girlycrack",
+   "b": "Girlycrack",
+   "created": "2026-11-27T21:23:54.593Z",
+   "result": "Dancycrack"
+  },
+  "rd47265ea237eeee8": {
+   "a": "Opfikon",
+   "b": "Kiddiecrack",
+   "created": "2026-11-27T21:14:04.424Z",
+   "result": "Lettewiesen"
+  },
+  "rd5320cb620107c81": {
+   "a": "Chanteia",
+   "b": "Hema",
+   "created": "2026-11-27T20:32:42.044Z",
+   "result": "Mommycrack"
+  },
+  "rd5f8b06a7a164a15": {
+   "a": "Tanujacksoncrack",
+   "b": "Tanujacksoncrack",
+   "created": "2026-11-27T21:56:24.825Z",
+   "result": "Jaxxen"
+  },
+  "rdefefde5ec183a45": {
+   "a": "Hema",
+   "b": "Crack",
+   "created": "2026-11-27T21:08:46.264Z",
+   "result": "Hemacrack"
+  },
+  "rdf36274020efb702": {
+   "a": "Aishiiiiicrack",
+   "b": "Chanteia",
+   "created": "2026-11-27T21:13:28.791Z",
+   "result": "Chanteiaaishiiicrackkkkk"
+  },
+  "re0dc343fc0078bd9": {
+   "a": "Theo Sabbioni",
+   "b": "Theo Sabbioni",
+   "created": "2026-11-27T21:12:37.690Z",
+   "result": "Laptop"
+  },
+  "rebb56d7e72c393cf": {
+   "a": "Michaltanu",
+   "b": "Michaltanu",
+   "created": "2026-11-27T21:58:12.942Z",
+   "result": "Jaxxen"
+  },
+  "reeddcac622371f20": {
+   "a": "Santosh",
+   "b": "Lettewiesen",
+   "created": "2026-11-27T21:14:51.017Z",
+   "result": "Zeugniss"
+  },
+  "rf1aa0d424d7afad5": {
+   "a": "Santosh",
+   "b": "Santosh",
+   "created": "2026-11-27T21:15:57.688Z",
+   "result": "Santicrack"
+  },
+  "rf5f70e8c798aaf30": {
+   "a": "Aisha",
+   "b": "Hema",
+   "created": "2026-11-27T21:22:18.745Z",
+   "result": "Girlycrack"
+  },
+  "rfbe2ca804f6781b0": {
+   "a": "Tanucrack",
+   "b": "Bandicrack",
+   "created": "2026-11-27T21:12:20.293Z",
+   "result": "Indicrack"
+  },
+  "rfc07e6a5f5d6e47f": {
+   "a": "Girlycrack",
+   "b": "Aisha-puh-eating-contets",
+   "created": "2026-11-27T21:35:15.701Z",
+   "result": "Aishiiiiicrack"
+  },
+  "rff0f0f965312b2f5": {
+   "a": "Santosh",
+   "b": "Hema",
+   "created": "2026-11-27T21:21:43.004Z",
+   "result": "Bandicrack"
+  }
+ }
+}
