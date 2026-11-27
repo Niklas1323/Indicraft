@@ -40,7 +40,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #items{flex:1;overflow-y:auto;padding:8px 18px 16px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px}
 #items:empty::after{content:"Nichts gefunden";color:var(--muted);padding:8px 4px}
 #bottom{padding:10px 16px max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:12px}
-#sortbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 44px;gap:8px}
+#sortbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}
 .seg{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:800;white-space:nowrap}
 .seg.on{background:var(--tint);border-color:var(--gline);color:var(--green)}
 .sq{height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
@@ -132,8 +132,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div id="bottom">
     <div id="sortbar">
       <button class="seg" id="ownBtn" title="Nur eigene Wörter"><svg class="i"><use href="#i-spark"/></svg>Eigene</button>
-      <button class="seg" id="sortBtn"><svg class="i"><use id="sortIcon" href="#i-clock"/></svg><span id="sortLabel">Zeit</span></button>
-      <button class="sq" id="dirBtn" title="Richtung" aria-label="Richtung"><svg class="i"><use id="dirIcon" href="#i-down"/></svg></button>
       <button class="sq" id="clear2" title="Klicken: Fläche leeren · Wort hierher ziehen: Wort löschen" aria-label="Fläche leeren oder Wort löschen"><svg class="i"><use href="#i-trash"/></svg></button>
     </div>
     <label id="searchWrap"><svg class="i"><use href="#i-search"/></svg><input id="search" placeholder="Wörter suchen…" autocomplete="off"></label>
@@ -462,15 +460,11 @@ $("reset").onclick=()=>{
 };
 searchEl.addEventListener("input",renderSidebar);
 function syncSort(){
-  $("sortLabel").textContent=sortKey==="time"?"Zeit":"A–Z";
-  $("sortIcon").setAttribute("href",sortKey==="time"?"#i-clock":"#i-book");
-  $("dirIcon").setAttribute("href",sortDir==="desc"?"#i-down":"#i-up");
-  $("ownBtn").classList.toggle("on",ownOnly);$("sortBtn").classList.add("on");
+  sortKey="time";sortDir="desc";
+  $("ownBtn").classList.toggle("on",ownOnly);
   try{localStorage.setItem("indicraft-sort2",JSON.stringify({k:sortKey,d:sortDir,o:ownOnly}));}catch{}
   renderSidebar();
 }
-$("sortBtn").onclick=()=>{sortKey=sortKey==="time"?"az":"time";sortDir=sortKey==="az"?"asc":"desc";syncSort();};
-$("dirBtn").onclick=()=>{sortDir=sortDir==="desc"?"asc":"desc";syncSort();};
 $("ownBtn").onclick=()=>{ownOnly=!ownOnly;syncSort();};
 syncSort();
 
