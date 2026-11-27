@@ -22,6 +22,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #brand b{color:#e57c00;font-weight:900}
 #brand i{font-style:normal;color:var(--green)}
 #brand svg{width:54px;height:36px;border-radius:4px;overflow:hidden}
+#challenge{position:absolute;top:max(52px,env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap;z-index:6;pointer-events:none;font-size:15px}
+#challenge .ch-k{font-size:12px;font-weight:800;color:#e57c00}
+#challenge .ch-t b{font-weight:900}
+#chState{padding:4px 10px;border-radius:999px;background:var(--chip2);color:var(--muted);font-size:13px;font-weight:800}
+#challenge.done{border-color:var(--gline);background:var(--tint)}
+#challenge.done #chState{background:var(--green);color:#fff}
+#challenge.win{animation:pop .5s ease-out}
+@media (max-width:700px){#challenge{left:12px;top:max(48px,env(safe-area-inset-top,0px));font-size:14px;padding:6px 8px 6px 12px}#challenge .ch-k{display:none}}
 #status{position:absolute;top:max(26px,env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));font-size:13px;color:var(--muted);pointer-events:none}
 #leftTools,#rightTools{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,0px));display:flex;gap:12px}
 #leftTools{left:max(22px,env(safe-area-inset-left,0px))}
@@ -121,6 +129,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <div id="canvas">
   <div id="status">Verbinde…</div>
+  <div id="challenge"><span class="ch-k">Tägliche Challenge</span><span class="ch-t">Finde <b id="chWord">Blowycrack</b></span><span id="chState"></span></div>
   <div id="brand"><svg viewBox="0 0 60 40"><use href="#flag"/></svg><span><b>Curry</b><i>craft</i></span></div>
   <div id="toast"></div>
   <div id="leftTools">
@@ -330,6 +339,7 @@ function placeResult(a,b,result){
   const br=b.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
   const x=br.left-cr.left+br.width/2,y=br.top-cr.top+br.height/2;
   a.remove();b.remove();spawn(result,x,y).classList.add("pop");
+  if(low(result)===low(CHALLENGE))completeChallenge();
   if(discover(result)){newest=result;renderSidebar();toast(`Neu entdeckt: ${emojiOf(result)} ${displayName(result)}`);}
 }
 function combine(a,b){
@@ -483,6 +493,30 @@ function syncSort(){
 $("ownBtn").onclick=()=>{ownOnly=!ownOnly;syncSort();};
 syncSort();
 
+// ===== Tägliche Challenge (jeden Tag die gleiche) =====
+const CHALLENGE="Blowycrack";
+const CH_KEY="currycraft-challenge";
+const dayStr=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function chLoad(){try{return JSON.parse(localStorage.getItem(CH_KEY)||"null")||{};}catch{return {};}}
+function renderChallenge(){
+  const st=chLoad(),today=dayStr(new Date()),done=st.last===today;
+  $("chWord").textContent=`${emojiOf(CHALLENGE)} ${displayName(CHALLENGE)}`;
+  $("chState").textContent=done?`✓ Geschafft${st.streak>1?` · ${st.streak} Tage in Folge`:""}`:"Heute offen";
+  $("challenge").classList.toggle("done",done);
+}
+function completeChallenge(){
+  const st=chLoad(),now=new Date(),today=dayStr(now);
+  if(st.last===today)return;
+  const y=new Date(now);y.setDate(y.getDate()-1);
+  const streak=st.last===dayStr(y)?(st.streak||1)+1:1;
+  try{localStorage.setItem(CH_KEY,JSON.stringify({last:today,streak}));}catch{}
+  renderChallenge();
+  const c=$("challenge");c.classList.remove("win");void c.offsetWidth;c.classList.add("win");
+  setTimeout(()=>toast(`🏆 Challenge geschafft! ${emojiOf(CHALLENGE)} ${displayName(CHALLENGE)} gefunden${streak>1?` – ${streak} Tage in Folge`:""}`),2500);
+}
+renderChallenge();
+setInterval(renderChallenge,60000);
+
 // ===== Gemeinsamer Speicher =====
 (async()=>{
   const timer=setTimeout(()=>{statusEl.textContent="Speicher nicht erreichbar";},10000);
@@ -495,7 +529,7 @@ syncSort();
   const ready=()=>{if(gotW&&gotR){clearTimeout(timer);prune();statusEl.textContent=canWrite?"Gespeichert für alle":"Nur spielen";}};
   db.collection("words").onSnapshot(s=>{
     customWords=new Map();s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.name==="string")customWords.set(low(v.name),{name:v.name,label:typeof v.label==="string"&&v.label?v.label:"",emoji:typeof v.emoji==="string"?v.emoji:"✨",start:!!v.start});});
-    rebuildRecipes();if(!s.metadata.fromCache)gotW=true;ensureStarts();renderSidebar();refreshCanvas();ready();
+    rebuildRecipes();if(!s.metadata.fromCache)gotW=true;ensureStarts();renderChallenge();renderSidebar();refreshCanvas();ready();
   },()=>{statusEl.textContent="Speicher-Fehler";});
   db.collection("recipes").onSnapshot(s=>{
     rawRecipes=[];s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.a==="string"&&typeof v.b==="string"&&typeof v.result==="string")rawRecipes.push({id:x.id,a:v.a,b:v.b,result:v.result,created:v.created});});rebuildRecipes();
