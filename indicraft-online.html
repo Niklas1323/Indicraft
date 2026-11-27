@@ -199,7 +199,7 @@ let customWords = new Map();   // low(name) -> {name, emoji, start}
 let customRecipes = new Map(); // pairKey -> {a,b,result,id}
 let rawRecipes = [];
 function resolveId(n){const k=low(n);const w=customWords.get(k);if(w)return w.name;for(const v of customWords.values())if(v.label&&low(v.label)===k)return v.name;return n;}
-function rebuildRecipes(){customRecipes=new Map();for(const r of rawRecipes){const a=resolveId(r.a),b=resolveId(r.b);customRecipes.set(pairKey(a,b),{...r,a,b,result:resolveId(r.result)});}}
+function rebuildRecipes(){customRecipes=new Map();for(const r of rawRecipes){const a=resolveId(r.a),b=resolveId(r.b);customRecipes.set(pairKey(a,b),{...r,a,b,result:resolveId(r.result)});}if(typeof buildCrackMaps==="function")buildCrackMaps();}
 let db = null, canWrite = true;
 
 function emojiOf(n){const w=customWords.get(low(n));if(w&&w.emoji)return w.emoji;return BASE_EMOJI[n]||"✨";}
@@ -366,24 +366,52 @@ function crackTarget(A,B){
   if(names.some(n=>n.includes(CRACK)||CRACK_BLOCK.has(n)))return null;
   return X;
 }
-async function autoCrack(X,a,b){
+async function saveAuto(X,Y,name,emoji,a,b){
   if(!db||!canWrite){toast("Da passiert nichts…");return;}
-  const name=displayName(X)+"crack";
   const exists=customWords.has(low(resolveId(name)));
   try{
-    const result=await saveWord(name,exists?"":emojiOf(X),false);
-    const k=pairKey(X,"Crack");
-    const crackId=resolveId("Crack");
-    const rec={a:X,b:crackId,result,created:new Date().toISOString()};
-    await db.doc("recipes/r"+hash(pairKey(X,crackId))).set(rec);
-    rawRecipes=rawRecipes.filter(r=>pairKey(resolveId(r.a),resolveId(r.b))!==pairKey(X,crackId));rawRecipes.push({id:"r"+hash(pairKey(X,crackId)),...rec});rebuildRecipes();
+    const result=await saveWord(name,exists?"":emoji,false);
+    const k=pairKey(X,Y);
+    const rec={a:X,b:Y,result,created:new Date().toISOString()};
+    await db.doc("recipes/r"+hash(k)).set(rec);
+    rawRecipes=rawRecipes.filter(r=>pairKey(resolveId(r.a),resolveId(r.b))!==k);rawRecipes.push({id:"r"+hash(k),...rec});rebuildRecipes();
     placeResult(a,b,result);renderSidebar();
   }catch{toast("Speichern hat nicht geklappt.");}
+}
+function autoCrack(X,a,b){return saveAuto(X,resolveId("Crack"),displayName(X)+"crack",emojiOf(X),a,b);}
+// Crack-Versionen: welches Wort ist die Crack-Version von welchem?
+let crackOfBase=new Map(), baseOfCrack=new Map();
+function buildCrackMaps(){
+  crackOfBase=new Map();baseOfCrack=new Map();
+  for(const r of customRecipes.values()){
+    const ca=low(r.a)===CRACK,cb=low(r.b)===CRACK;if(ca===cb)continue;
+    const base=ca?r.b:r.a;if(low(displayName(base)).includes(CRACK)||low(base).includes(CRACK))continue;
+    if(!crackOfBase.has(low(base)))crackOfBase.set(low(base),r.result);
+    if(!baseOfCrack.has(low(r.result)))baseOfCrack.set(low(r.result),base);
+  }
+  for(const w of customWords.values())for(const n of [w.name,w.label]){
+    if(!n)continue;const ln=low(n);if(!ln.endsWith(CRACK)||ln===CRACK||baseOfCrack.has(low(w.name)))continue;
+    const base=resolveId(n.slice(0,-CRACK.length).trim());
+    if(base&&customWords.has(low(base))&&!low(base).includes(CRACK)){baseOfCrack.set(low(w.name),base);if(!crackOfBase.has(low(base)))crackOfBase.set(low(base),w.name);}
+  }
+}
+// A-crack + B-crack = C-crack, wenn A + B = C
+function crackPair(A,B){
+  const a0=baseOfCrack.get(low(A)),b0=baseOfCrack.get(low(B));
+  if(!a0||!b0)return undefined;
+  const R=lookup(a0,b0);if(!R)return undefined;
+  if(crackOfBase.has(low(R)))return {id:crackOfBase.get(low(R))};
+  const dn=low(displayName(R));
+  if(dn.includes(CRACK)||low(R).includes(CRACK))return {id:R};
+  if(CRACK_BLOCK.has(dn)||CRACK_BLOCK.has(low(R)))return undefined;
+  return {name:displayName(R)+"crack",emoji:emojiOf(R)};
 }
 function combine(a,b){
   const A=a.dataset.name,B=b.dataset.name;
   const res=lookup(A,B);
   if(res){placeResult(a,b,res);return;}
+  const cp=crackPair(A,B);
+  if(cp){if(cp.id)saveAuto(A,B,displayName(cp.id),"",a,b);else saveAuto(A,B,cp.name,cp.emoji,a,b);return;}
   const cx=crackTarget(A,B);
   if(cx===null){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast("Da passiert nichts…");return;}
   if(cx){autoCrack(cx,a,b);return;}
