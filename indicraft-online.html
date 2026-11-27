@@ -148,6 +148,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 const BASE_START = [];
 const BASE_EMOJI = {};
 const BASE_RECIPES = [];
+// Diese Startwörter kann man nicht löschen (nur umbenennen / Icon ändern)
+const PROTECTED = new Set(["aisha","tanisch","hema","theo sabbioni","santosh","chanteia","opfikon","seebach","lettewiesen"]);
+const isProtected = n => PROTECTED.has(low(n));
 
 // ===== Hilfen =====
 const $ = id => document.getElementById(id);
@@ -244,6 +247,7 @@ function startDrag(e,name,existing){
 }
 function overTrash(e){const t=$("clear2").getBoundingClientRect();return e.clientX>=t.left-12&&e.clientX<=t.right+12&&e.clientY>=t.top-12&&e.clientY<=t.bottom+12;}
 function confirmDelete(name){
+  if(isProtected(name)){toast(`${emojiOf(name)} ${displayName(name)} ist ein festes Startwort und kann nicht gelöscht werden.`);return;}
   if(!canWrite){toast("Du kannst keine Wörter löschen.");return;}
   const k=low(name),label=displayName(name),emo=emojiOf(name);
   const recs=[...customRecipes.values()].filter(r=>[r.a,r.b,r.result].some(x=>low(x)===k));
@@ -415,7 +419,7 @@ function openEditDialog(name){
   if(!canWrite){toast("Du kannst hier nichts bearbeiten.");return;}
   const k=low(name);const w=customWords.get(k);
   const id=w?w.name:(Object.keys(BASE_EMOJI).find(x=>low(x)===k)||name);
-  const extra=w&&w.start?{label:"Startwort entfernen",run:async()=>{await db.doc("words/w"+hash(k)).update({start:false});found=found.filter(f=>low(f)!==k);save();canvas.querySelectorAll(".floating").forEach(c=>{if(low(c.dataset.name)===k)c.remove();});renderSidebar();toast(`${displayName(id)} entfernt`);}}:null;
+  const extra=w&&w.start&&!isProtected(id)?{label:"Startwort entfernen",run:async()=>{await db.doc("words/w"+hash(k)).update({start:false});found=found.filter(f=>low(f)!==k);save();canvas.querySelectorAll(".floating").forEach(c=>{if(low(c.dataset.name)===k)c.remove();});renderSidebar();toast(`${displayName(id)} entfernt`);}}:null;
   wordForm("Wort bearbeiten","Name und Icon ändern – gilt für alle, die spielen.",null,async(newName,emoji)=>{
     const doc={name:id,emoji:emoji||emojiOf(id),start:!!(w&&w.start),updated:new Date().toISOString()};
     if(newName!==id)doc.label=newName;
@@ -434,7 +438,7 @@ $("bookBtn").onclick=()=>{
   const list=document.createElement("div");list.className="book";
   const starts=[...customWords.entries()].filter(([,w])=>w.start);
   for(const [k,w] of starts){const r=document.createElement("div");const s=document.createElement("span");s.textContent=`Startwort: ${w.emoji} ${w.name}`;r.append(s);
-    if(canWrite){const del=document.createElement("button");del.textContent="Entfernen";del.onclick=async()=>{try{await db.doc("words/w"+hash(k)).update({start:false});w.start=false;r.remove();}catch{toast("Konnte nicht entfernen.");}};r.append(del);}list.append(r);}
+    if(canWrite&&!isProtected(w.name)){const del=document.createElement("button");del.textContent="Entfernen";del.onclick=async()=>{try{await db.doc("words/w"+hash(k)).update({start:false});w.start=false;r.remove();}catch{toast("Konnte nicht entfernen.");}};r.append(del);}list.append(r);}
   const recs=[...customRecipes.entries()].sort((x,y)=>(y[1].created||"").localeCompare(x[1].created||""));
   for(const [k,rc] of recs){const r=document.createElement("div");const s=document.createElement("span");
     s.textContent=`${emojiOf(rc.a)} ${rc.a} + ${emojiOf(rc.b)} ${rc.b} = ${emojiOf(rc.result)} ${rc.result}`;r.append(s);
