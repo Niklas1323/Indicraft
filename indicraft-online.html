@@ -52,6 +52,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .el.new{border-color:var(--green);box-shadow:0 0 0 2px var(--gline)}
 #items .el{touch-action:pan-y}
 #items{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.el.dragging{position:fixed}
+#clear2{transition:transform .12s,background .12s}
+#clear2.hot{background:#fdecea;border-color:#e5484d;color:#d4302b;transform:scale(1.15)}
+.btn.danger{background:#e5484d;border-color:#e5484d;color:#fff}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto;margin-top:-4px}
+.sugg-t{width:100%;font-size:13px;color:var(--muted)}
+.el.mini{font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:none;touch-action:auto}
+.el.mini.pick{border-color:var(--green);background:var(--tint)}
 .el .own{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .floating{position:absolute;z-index:5;border-color:var(--gline)}
 .dragging{z-index:100;cursor:grabbing;box-shadow:0 8px 22px rgba(30,50,30,.18)}
@@ -126,7 +134,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <button class="seg" id="ownBtn" title="Nur eigene Wörter"><svg class="i"><use href="#i-spark"/></svg>Eigene</button>
       <button class="seg" id="sortBtn"><svg class="i"><use id="sortIcon" href="#i-clock"/></svg><span id="sortLabel">Zeit</span></button>
       <button class="sq" id="dirBtn" title="Richtung" aria-label="Richtung"><svg class="i"><use id="dirIcon" href="#i-down"/></svg></button>
-      <button class="sq" id="clear2" title="Fläche leeren" aria-label="Fläche leeren"><svg class="i"><use href="#i-trash"/></svg></button>
+      <button class="sq" id="clear2" title="Klicken: Fläche leeren · Wort hierher ziehen: Wort löschen" aria-label="Fläche leeren oder Wort löschen"><svg class="i"><use href="#i-trash"/></svg></button>
     </div>
     <label id="searchWrap"><svg class="i"><use href="#i-search"/></svg><input id="search" placeholder="Wörter suchen…" autocomplete="off"></label>
   </div>
@@ -136,20 +144,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <script>
 {
 // ===== Offizielle Standard-Sachen (fest eingebaut) =====
-const BASE_START = ["Feuer","Wasser","Erde","Wind"];
-const BASE_EMOJI = {Feuer:"🔥",Wasser:"💧",Erde:"🌍",Wind:"🌬️",Dampf:"♨️",Schlamm:"🟤",Lava:"🌋",Welle:"🌊",Rauch:"🌫️",Staub:"💨",See:"🏞️",Berg:"⛰️",Sturm:"🌪️",Grossbrand:"🚒",Stein:"🪨",Metall:"⚙️",Wolke:"☁️",Regen:"🌧️",Blitz:"⚡",Energie:"🔋",Pflanze:"🌱",Baum:"🌳",Wald:"🌲",Sand:"🏖️",Glas:"🪟",Wüste:"🏜️",Ozean:"🌊",Insel:"🏝️",Eis:"🧊",Schnee:"❄️",Schneemann:"⛄",Vulkan:"🌋",Regenbogen:"🌈",Sonne:"☀️",Tier:"🐾",Fisch:"🐟",Vogel:"🐦",Mensch:"🧍",Haus:"🏠",Dorf:"🏘️",Stadt:"🏙️",Zürich:"🇨🇭",Schiene:"🛤️",Zug:"🚆",Flugzeug:"✈️",Auto:"🚗",Rad:"☸️",Werkzeug:"🔨",Handy:"📱",Computer:"💻",Internet:"🌐",Leben:"🧬",Zeit:"⏳",Brot:"🍞",Pizza:"🍕"};
-const BASE_RECIPES = [
-["Feuer","Wasser","Dampf"],["Erde","Wasser","Schlamm"],["Feuer","Erde","Lava"],["Wind","Wasser","Welle"],["Wind","Feuer","Rauch"],["Wind","Erde","Staub"],
-["Wasser","Wasser","See"],["Erde","Erde","Berg"],["Wind","Wind","Sturm"],["Feuer","Feuer","Grossbrand"],["See","Wasser","Ozean"],["Lava","Wasser","Stein"],
-["Lava","Berg","Vulkan"],["Stein","Feuer","Metall"],["Dampf","Wind","Wolke"],["Wolke","Wasser","Regen"],["Wolke","Feuer","Blitz"],["Sturm","Wolke","Blitz"],
-["Blitz","Metall","Energie"],["Erde","Regen","Pflanze"],["Pflanze","Erde","Baum"],["Baum","Baum","Wald"],["Stein","Wind","Sand"],["Sand","Sand","Wüste"],
-["Sand","Feuer","Glas"],["Ozean","Erde","Insel"],["Wasser","Wind","Welle"],["Wasser","Sturm","Eis"],["Eis","Wolke","Schnee"],["Schnee","Schnee","Schneemann"],
-["Regen","Feuer","Regenbogen"],["Feuer","Wolke","Blitz"],["Feuer","Energie","Sonne"],["Sonne","Regen","Regenbogen"],["Energie","Schlamm","Leben"],["Leben","Ozean","Fisch"],
-["Leben","Wind","Vogel"],["Leben","Erde","Tier"],["Tier","Leben","Mensch"],["Mensch","Stein","Werkzeug"],["Stein","Stein","Haus"],["Mensch","Haus","Dorf"],
-["Haus","Haus","Dorf"],["Dorf","Dorf","Stadt"],["Stadt","See","Zürich"],["Metall","Erde","Schiene"],["Schiene","Metall","Zug"],["Metall","Vogel","Flugzeug"],
-["Metall","Wind","Flugzeug"],["Stein","Werkzeug","Rad"],["Rad","Metall","Auto"],["Glas","Energie","Handy"],["Handy","Energie","Computer"],["Computer","Computer","Internet"],
-["Sand","Glas","Zeit"],["Pflanze","Feuer","Brot"],["Brot","Feuer","Pizza"]
-];
+// Keine fest eingebauten Wörter mehr – alles kommt aus dem gemeinsamen Speicher.
+const BASE_START = [];
+const BASE_EMOJI = {};
+const BASE_RECIPES = [];
 
 // ===== Hilfen =====
 const $ = id => document.getElementById(id);
@@ -167,6 +165,9 @@ const baseMap = new Map(BASE_RECIPES.map(([a,b,r])=>[pairKey(a,b),r]));
 // gemeinsame Daten (aus der Datenbank)
 let customWords = new Map();   // low(name) -> {name, emoji, start}
 let customRecipes = new Map(); // pairKey -> {a,b,result,id}
+let rawRecipes = [];
+function resolveId(n){const k=low(n);const w=customWords.get(k);if(w)return w.name;for(const v of customWords.values())if(v.label&&low(v.label)===k)return v.name;return n;}
+function rebuildRecipes(){customRecipes=new Map();for(const r of rawRecipes){const a=resolveId(r.a),b=resolveId(r.b);customRecipes.set(pairKey(a,b),{...r,a,b,result:resolveId(r.result)});}}
 let db = null, canWrite = true;
 
 function emojiOf(n){const w=customWords.get(low(n));if(w&&w.emoji)return w.emoji;return BASE_EMOJI[n]||"✨";}
@@ -236,10 +237,33 @@ function startDrag(e,name,existing){
   const el=existing||spawn(name,e.clientX-cr.left,e.clientY-cr.top);
   const r=el.getBoundingClientRect();
   drag={el,name,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,moved:false,fromSidebar:!existing,target:null};
-  el.classList.add("dragging");canvas.appendChild(el);
+  el.classList.add("dragging");document.body.appendChild(el);el.style.left=r.left+"px";el.style.top=r.top+"px";
   window.addEventListener("pointermove",onMove);
   window.addEventListener("pointerup",onUp,{once:true});
   window.addEventListener("pointercancel",onUp,{once:true});
+}
+function overTrash(e){const t=$("clear2").getBoundingClientRect();return e.clientX>=t.left-12&&e.clientX<=t.right+12&&e.clientY>=t.top-12&&e.clientY<=t.bottom+12;}
+function confirmDelete(name){
+  if(!canWrite){toast("Du kannst keine Wörter löschen.");return;}
+  const k=low(name),label=displayName(name),emo=emojiOf(name);
+  const recs=[...customRecipes.values()].filter(r=>[r.a,r.b,r.result].some(x=>low(x)===k));
+  modal.textContent="";const card=document.createElement("div");card.className="card";
+  const h=document.createElement("h2");h.textContent="Wort löschen?";
+  const pr=document.createElement("div");pr.className="pair";pr.append(chip(name));
+  const p=document.createElement("p");p.textContent=`„${label}“ wird für alle gelöscht${recs.length?` – zusammen mit ${recs.length} Rezept${recs.length>1?"en":""}, in de${recs.length>1?"nen":"m"} es vorkommt`:""}. Das kann man nicht rückgängig machen.`;
+  const err=document.createElement("div");err.className="err";
+  const act=document.createElement("div");act.className="actions";
+  const no=document.createElement("button");no.className="btn";no.textContent="Abbrechen";no.onclick=closeModal;
+  const yes=document.createElement("button");yes.className="btn danger";yes.textContent="Löschen";
+  yes.onclick=async()=>{yes.disabled=true;try{
+      for(const r of recs)await db.doc("recipes/"+r.id).delete();
+      if(customWords.has(k))await db.doc("words/w"+hash(k)).delete();
+      const ids=new Set(recs.map(r=>r.id));rawRecipes=rawRecipes.filter(r=>!ids.has(r.id));customWords.delete(k);rebuildRecipes();
+      found=found.filter(f=>low(f)!==k);save();
+      canvas.querySelectorAll(".floating").forEach(c=>{if(low(c.dataset.name)===k)c.remove();});
+      renderSidebar();closeModal();toast(`${emo} ${label} gelöscht`);
+    }catch{yes.disabled=false;err.textContent="Löschen hat nicht geklappt.";}};
+  act.append(no,yes);card.append(h,pr,p,err,act);modal.append(card);modal.hidden=false;
 }
 function findTarget(el){
   const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
@@ -251,18 +275,20 @@ function findTarget(el){
 function onMove(e){
   if(!drag)return;
   if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)drag.moved=true;
-  const cr=canvas.getBoundingClientRect();
-  drag.el.style.left=(e.clientX-cr.left-drag.dx)+"px";drag.el.style.top=(e.clientY-cr.top-drag.dy)+"px";
+  drag.el.style.left=(e.clientX-drag.dx)+"px";drag.el.style.top=(e.clientY-drag.dy)+"px";
+  $("clear2").classList.toggle("hot",drag.moved&&overTrash(e));
   const t=findTarget(drag.el);
   if(t!==drag.target){drag.target?.classList.remove("hover-target");t?.classList.add("hover-target");drag.target=t;}
 }
 function onUp(e){
   window.removeEventListener("pointermove",onMove);
   if(!drag)return;const {el,name,target,fromSidebar,moved}=drag;drag=null;
-  el.classList.remove("dragging");target?.classList.remove("hover-target");
+  target?.classList.remove("hover-target");$("clear2").classList.remove("hot");
   const cr=canvas.getBoundingClientRect(),sb=$("sidebar").getBoundingClientRect();
+  const rr=el.getBoundingClientRect();el.classList.remove("dragging");canvas.appendChild(el);el.style.left=(rr.left-cr.left)+"px";el.style.top=(rr.top-cr.top)+"px";
   const overSide=e.clientX>=sb.left&&e.clientX<=sb.right&&e.clientY>=sb.top&&e.clientY<=sb.bottom;
   if(!moved){tapItem(name,fromSidebar,fromSidebar?el:null);return;}
+  if(overTrash(e)){el.remove();confirmDelete(name);return;}
   if(overSide){el.remove();return;}
   if(target)combine(el,target);
 }
@@ -316,7 +342,7 @@ function wordForm(title,intro,pairNames,onSave,suggest="",emojiSuggest="",extra=
     p.append(chip(pairNames[0]),document.createTextNode("+"),chip(pairNames[1]),document.createTextNode("="));card.append(p);}
   const ip=document.createElement("p");ip.textContent=intro;card.append(ip);
   const row=document.createElement("div");row.className="row";
-  row.innerHTML='<label>Icon<input id="f-emoji" class="emo" maxlength="8" placeholder="✨"></label><label>Wort<input id="f-name" maxlength="40" placeholder="z. B. Bahnhof Oerlikon" required></label>';
+  row.innerHTML='<label>Icon<input id="f-emoji" class="emo" maxlength="8" placeholder="✨"></label><label>Wort<input id="f-name" maxlength="40" placeholder="Wort eingeben oder suchen" required></label>';
   card.append(row);
   const err=document.createElement("div");err.className="err";card.append(err);
   const act=document.createElement("div");act.className="actions";
@@ -354,11 +380,28 @@ function openRecipeDialog(A,B,a,b){
   wordForm("Neue Kombination!","Diese Kombination gibt es noch nicht. Was soll rauskommen?",[A,B],async(name,emoji)=>{
     const result=await saveWord(name,emoji,false);
     const k=pairKey(A,B);
-    const rec={a:displayName(A),b:displayName(B),result,created:new Date().toISOString()};
+    const rec={a:A,b:B,result,created:new Date().toISOString()};
     await db.doc("recipes/r"+hash(k)).set(rec);
-    customRecipes.set(k,rec);
+    rawRecipes=rawRecipes.filter(r=>pairKey(resolveId(r.a),resolveId(r.b))!==k);rawRecipes.push({id:"r"+hash(k),...rec});rebuildRecipes();
     placeResult(a,b,result);renderSidebar();
   });
+  attachSuggestions();
+}
+function attachSuggestions(){
+  const nameIn=$("f-name"),emoIn=$("f-emoji");
+  const box=document.createElement("div");box.className="sugg";nameIn.closest(".row").after(box);
+  const draw=()=>{
+    const q=low(nameIn.value);box.textContent="";
+    const all=[...customWords.values()].map(w=>({label:w.label||w.name,id:w.name,emoji:w.emoji}));
+    const hits=(q?all.filter(w=>low(w.label).includes(q)||low(w.id).includes(q)):all)
+      .sort((x,y)=>(low(x.label).startsWith(q)?0:1)-(low(y.label).startsWith(q)?0:1)||x.label.localeCompare(y.label,"de")).slice(0,14);
+    if(!hits.length){if(q){const t=document.createElement("div");t.className="sugg-t";t.textContent="Neues Wort – wird beim Speichern erstellt.";box.append(t);}return;}
+    const t=document.createElement("div");t.className="sugg-t";t.textContent=q?"Bestehendes Wort nehmen:":"Neues Wort schreiben oder ein bestehendes antippen:";box.append(t);
+    for(const w of hits){const c=document.createElement("button");c.type="button";c.className="el mini";c.textContent=`${w.emoji} ${w.label}`;
+      if(q&&low(w.label)===q)c.classList.add("pick");
+      c.onclick=()=>{nameIn.value=w.label;emoIn.value=w.emoji;draw();nameIn.focus();};box.append(c);}
+  };
+  nameIn.addEventListener("input",draw);draw();
 }
 $("addStart").onclick=()=>{
   if(!canWrite){toast("Du kannst hier keine Startwörter erstellen.");return;}
@@ -395,7 +438,7 @@ $("bookBtn").onclick=()=>{
   const recs=[...customRecipes.entries()].sort((x,y)=>(y[1].created||"").localeCompare(x[1].created||""));
   for(const [k,rc] of recs){const r=document.createElement("div");const s=document.createElement("span");
     s.textContent=`${emojiOf(rc.a)} ${rc.a} + ${emojiOf(rc.b)} ${rc.b} = ${emojiOf(rc.result)} ${rc.result}`;r.append(s);
-    if(canWrite){const del=document.createElement("button");del.textContent="Löschen";del.onclick=async()=>{try{await db.doc("recipes/r"+hash(k)).delete();customRecipes.delete(k);r.remove();renderSidebar();}catch{toast("Konnte nicht löschen.");}};r.append(del);}
+    if(canWrite){const del=document.createElement("button");del.textContent="Löschen";del.onclick=async()=>{try{await db.doc("recipes/"+rc.id).delete();rawRecipes=rawRecipes.filter(r=>r.id!==rc.id);rebuildRecipes();r.remove();renderSidebar();}catch{toast("Konnte nicht löschen.");}};r.append(del);}
     list.append(r);}
   if(!starts.length&&!recs.length){const e=document.createElement("p");e.textContent="Noch leer. Kombiniere ein eigenes Wort mit irgendwas – dann landet das Rezept hier.";list.append(e);}
   card.append(list);
@@ -431,7 +474,7 @@ syncSort();
 (async()=>{
   const timer=setTimeout(()=>{statusEl.textContent="Speicher nicht erreichbar";},10000);
   const d=await window.claude?.use?.("db").catch(()=>null);
-  if(!d){clearTimeout(timer);statusEl.textContent="Offline – nur Natur-Rezepte";canWrite=false;return;}
+  if(!d){clearTimeout(timer);statusEl.textContent="Offline";canWrite=false;return;}
   db=d;
   try{const u=await window.claude.use("user");const c=await u?.can?.("data.write");if(c===false)canWrite=false;}catch{}
   let gotW=false,gotR=false;
@@ -439,10 +482,10 @@ syncSort();
   const ready=()=>{if(gotW&&gotR){clearTimeout(timer);prune();statusEl.textContent=canWrite?"Gespeichert für alle":"Nur spielen";}};
   db.collection("words").onSnapshot(s=>{
     customWords=new Map();s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.name==="string")customWords.set(low(v.name),{name:v.name,label:typeof v.label==="string"&&v.label?v.label:"",emoji:typeof v.emoji==="string"?v.emoji:"✨",start:!!v.start});});
-    if(!s.metadata.fromCache)gotW=true;ensureStarts();renderSidebar();refreshCanvas();ready();
+    rebuildRecipes();if(!s.metadata.fromCache)gotW=true;ensureStarts();renderSidebar();refreshCanvas();ready();
   },()=>{statusEl.textContent="Speicher-Fehler";});
   db.collection("recipes").onSnapshot(s=>{
-    customRecipes=new Map();s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.a==="string"&&typeof v.b==="string"&&typeof v.result==="string")customRecipes.set(pairKey(v.a,v.b),{a:v.a,b:v.b,result:v.result,created:v.created});});
+    rawRecipes=[];s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.a==="string"&&typeof v.b==="string"&&typeof v.result==="string")rawRecipes.push({id:x.id,a:v.a,b:v.b,result:v.result,created:v.created});});rebuildRecipes();
     if(!s.metadata.fromCache)gotR=true;renderSidebar();ready();
   },()=>{statusEl.textContent="Speicher-Fehler";});
 })();
