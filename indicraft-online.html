@@ -354,10 +354,39 @@ function placeResult(a,b,result){
   if(low(result)===low(CHALLENGE))completeChallenge();
   if(discover(result)){newest=result;renderSidebar();toast(`Neu entdeckt: ${emojiOf(result)} ${displayName(result)}`);}
 }
+// ===== Crack-Regel =====
+// Crack + Wort = "Wort" + "crack" – ausser das Wort hat schon "crack" drin oder steht auf der Sperrliste.
+const CRACK="crack";
+const CRACK_BLOCK=new Set(["absenzen am wochenende","klapp nachricht","aisha-puh-eating-contets","aisha-puh-eating-contest","moonwalk","laptophochtragesklave"]);
+function crackTarget(A,B){
+  const ca=low(A)===CRACK,cb=low(B)===CRACK;
+  if(ca===cb)return undefined;
+  const X=ca?B:A;
+  const names=[low(X),low(displayName(X))];
+  if(names.some(n=>n.includes(CRACK)||CRACK_BLOCK.has(n)))return null;
+  return X;
+}
+async function autoCrack(X,a,b){
+  if(!db||!canWrite){toast("Da passiert nichts…");return;}
+  const name=displayName(X)+"crack";
+  const exists=customWords.has(low(resolveId(name)));
+  try{
+    const result=await saveWord(name,exists?"":emojiOf(X),false);
+    const k=pairKey(X,"Crack");
+    const crackId=resolveId("Crack");
+    const rec={a:X,b:crackId,result,created:new Date().toISOString()};
+    await db.doc("recipes/r"+hash(pairKey(X,crackId))).set(rec);
+    rawRecipes=rawRecipes.filter(r=>pairKey(resolveId(r.a),resolveId(r.b))!==pairKey(X,crackId));rawRecipes.push({id:"r"+hash(pairKey(X,crackId)),...rec});rebuildRecipes();
+    placeResult(a,b,result);renderSidebar();
+  }catch{toast("Speichern hat nicht geklappt.");}
+}
 function combine(a,b){
   const A=a.dataset.name,B=b.dataset.name;
   const res=lookup(A,B);
   if(res){placeResult(a,b,res);return;}
+  const cx=crackTarget(A,B);
+  if(cx===null){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast("Da passiert nichts…");return;}
+  if(cx){autoCrack(cx,a,b);return;}
   if(!isCustom(A)&&!isCustom(B)){
     b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast("Da passiert nichts…");return;
   }
