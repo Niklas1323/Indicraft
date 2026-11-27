@@ -1,0 +1,340 @@
+<title>Indicraft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion, playful but tidy (game)
+   IDEA Infinite-Craft-artiger Basteltisch mit Punktraster
+   PICTURE die Spielfläche selbst
+   COLOUR weiss / fast schwarz, violetter Akzent
+   TYPE System-Sans, fett für Logo
+   LAYOUT Fläche links, Wortliste rechts; Handy: Fläche oben, Liste unten */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#16161a);--panel:light-dark(#fff,#1f1f24);--line:light-dark(#e3e3de,#34343b);--ink:light-dark(#1c1c1a,#ececef);--muted:light-dark(#74746c,#9b9ba4);--chip:light-dark(#fff,#26262c);--chip2:light-dark(#f2f2ee,#303037);--accent:light-dark(#6a48f2,#a08bff);--dot:light-dark(#e4e4df,#27272d);--shade:light-dark(rgba(20,20,30,.35),rgba(0,0,0,.6))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;user-select:none;-webkit-user-select:none}
+#canvas{position:relative;flex:1;overflow:hidden;touch-action:none;background-image:radial-gradient(var(--dot) 1.5px,transparent 1.5px);background-size:24px 24px}
+#logo{position:absolute;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));font-weight:800;font-size:24px;letter-spacing:-.02em;pointer-events:none}
+#logo span{color:var(--accent)}
+#status{position:absolute;top:max(20px,env(safe-area-inset-top,0px));right:16px;font-size:12px;color:var(--muted);pointer-events:none}
+#tools{position:absolute;bottom:max(14px,env(safe-area-inset-bottom,0px));left:max(14px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:8px;right:14px}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:14px;min-height:40px}
+.btn:hover{background:var(--chip2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+#sidebar{width:330px;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+#items{flex:1;overflow-y:auto;padding:12px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px}
+#bottom{border-top:1px solid var(--line);padding:10px 12px max(10px,env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+#counter{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+#search{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;outline:none}
+#search:focus{border-color:var(--accent)}
+.el{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:var(--chip);border:1px solid var(--line);border-radius:9px;font-weight:500;cursor:grab;white-space:nowrap;touch-action:none}
+.el:hover{background:var(--chip2)}
+.el.new{box-shadow:0 0 0 2px var(--accent)}
+.el .own{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.floating{position:absolute;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.dragging{z-index:100;cursor:grabbing;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hover-target{background:var(--chip2);box-shadow:0 0 0 2px var(--accent)}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.shake{animation:shake .3s}
+@keyframes shake{25%{translate:-4px 0}75%{translate:4px 0}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+#toast{position:absolute;top:max(16px,env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;transition:transform .25s;pointer-events:none;z-index:200;max-width:90%;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:var(--shade);display:flex;align-items:center;justify-content:center;padding:16px;z-index:300}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(420px,100%);display:grid;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);user-select:text;-webkit-user-select:text;max-height:90vh;overflow:auto}
+.card h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px}
+.card label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.card input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none;width:100%}
+.card input:focus{border-color:var(--accent)}
+.emo{text-align:center;font-size:22px!important;padding:6px!important}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.err{color:#d43c2c;font-size:13px}
+.book{display:grid;gap:6px}
+.book div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.book button{background:none;border:0;color:var(--muted);font-size:13px;padding:4px 6px}
+.book button:hover{color:#d43c2c}
+@media (max-width:700px){body{flex-direction:column}#sidebar{width:100%;height:44%;border-left:0;border-top:1px solid var(--line)}#status{top:50px;left:16px;right:auto}}
+</style>
+
+<div id="canvas">
+  <div id="logo">Indi<span>craft</span></div>
+  <div id="status">Verbinde…</div>
+  <div id="toast"></div>
+  <div id="tools">
+    <button class="btn" id="clear">Aufräumen</button>
+    <button class="btn" id="bookBtn">Rezeptbuch</button>
+    <button class="btn" id="reset">Neustart</button>
+  </div>
+</div>
+<div id="sidebar">
+  <div id="items"></div>
+  <div id="bottom">
+    <div id="counter"><span id="count"></span><span><span style="color:var(--accent)">●</span> = eigenes Wort</span></div>
+    <button class="btn primary" id="addStart">+ Neues Startwort</button>
+    <input id="search" placeholder="Suchen…" autocomplete="off">
+  </div>
+</div>
+<div id="modal" class="modal" hidden></div>
+
+<script>
+{
+// ===== Offizielle Standard-Sachen (fest eingebaut) =====
+const BASE_START = ["Feuer","Wasser","Erde","Wind"];
+const BASE_EMOJI = {Feuer:"🔥",Wasser:"💧",Erde:"🌍",Wind:"🌬️",Dampf:"♨️",Schlamm:"🟤",Lava:"🌋",Welle:"🌊",Rauch:"🌫️",Staub:"💨",See:"🏞️",Berg:"⛰️",Sturm:"🌪️",Grossbrand:"🚒",Stein:"🪨",Metall:"⚙️",Wolke:"☁️",Regen:"🌧️",Blitz:"⚡",Energie:"🔋",Pflanze:"🌱",Baum:"🌳",Wald:"🌲",Sand:"🏖️",Glas:"🪟",Wüste:"🏜️",Ozean:"🌊",Insel:"🏝️",Eis:"🧊",Schnee:"❄️",Schneemann:"⛄",Vulkan:"🌋",Regenbogen:"🌈",Sonne:"☀️",Tier:"🐾",Fisch:"🐟",Vogel:"🐦",Mensch:"🧍",Haus:"🏠",Dorf:"🏘️",Stadt:"🏙️",Zürich:"🇨🇭",Schiene:"🛤️",Zug:"🚆",Flugzeug:"✈️",Auto:"🚗",Rad:"☸️",Werkzeug:"🔨",Handy:"📱",Computer:"💻",Internet:"🌐",Leben:"🧬",Zeit:"⏳",Brot:"🍞",Pizza:"🍕"};
+const BASE_RECIPES = [
+["Feuer","Wasser","Dampf"],["Erde","Wasser","Schlamm"],["Feuer","Erde","Lava"],["Wind","Wasser","Welle"],["Wind","Feuer","Rauch"],["Wind","Erde","Staub"],
+["Wasser","Wasser","See"],["Erde","Erde","Berg"],["Wind","Wind","Sturm"],["Feuer","Feuer","Grossbrand"],["See","Wasser","Ozean"],["Lava","Wasser","Stein"],
+["Lava","Berg","Vulkan"],["Stein","Feuer","Metall"],["Dampf","Wind","Wolke"],["Wolke","Wasser","Regen"],["Wolke","Feuer","Blitz"],["Sturm","Wolke","Blitz"],
+["Blitz","Metall","Energie"],["Erde","Regen","Pflanze"],["Pflanze","Erde","Baum"],["Baum","Baum","Wald"],["Stein","Wind","Sand"],["Sand","Sand","Wüste"],
+["Sand","Feuer","Glas"],["Ozean","Erde","Insel"],["Wasser","Wind","Welle"],["Wasser","Sturm","Eis"],["Eis","Wolke","Schnee"],["Schnee","Schnee","Schneemann"],
+["Regen","Feuer","Regenbogen"],["Feuer","Wolke","Blitz"],["Feuer","Energie","Sonne"],["Sonne","Regen","Regenbogen"],["Energie","Schlamm","Leben"],["Leben","Ozean","Fisch"],
+["Leben","Wind","Vogel"],["Leben","Erde","Tier"],["Tier","Leben","Mensch"],["Mensch","Stein","Werkzeug"],["Stein","Stein","Haus"],["Mensch","Haus","Dorf"],
+["Haus","Haus","Dorf"],["Dorf","Dorf","Stadt"],["Stadt","See","Zürich"],["Metall","Erde","Schiene"],["Schiene","Metall","Zug"],["Metall","Vogel","Flugzeug"],
+["Metall","Wind","Flugzeug"],["Stein","Werkzeug","Rad"],["Rad","Metall","Auto"],["Glas","Energie","Handy"],["Handy","Energie","Computer"],["Computer","Computer","Internet"],
+["Sand","Glas","Zeit"],["Pflanze","Feuer","Brot"],["Brot","Feuer","Pizza"]
+];
+
+// ===== Hilfen =====
+const $ = id => document.getElementById(id);
+const canvas=$("canvas"), itemsEl=$("items"), searchEl=$("search"), modal=$("modal"), toastEl=$("toast"), statusEl=$("status");
+const norm = s => s.trim().replace(/\s+/g," ");
+const low = s => norm(s).toLowerCase();
+const pairKey = (a,b) => [low(a),low(b)].sort().join(" + ");
+function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
+
+const baseNames = new Set();
+BASE_START.forEach(n=>baseNames.add(low(n)));
+BASE_RECIPES.forEach(r=>r.forEach(n=>baseNames.add(low(n))));
+const baseMap = new Map(BASE_RECIPES.map(([a,b,r])=>[pairKey(a,b),r]));
+
+// gemeinsame Daten (aus der Datenbank)
+let customWords = new Map();   // low(name) -> {name, emoji, start}
+let customRecipes = new Map(); // pairKey -> {a,b,result,id}
+let db = null, canWrite = true;
+
+function emojiOf(n){const w=customWords.get(low(n));if(w&&w.emoji)return w.emoji;return BASE_EMOJI[n]||"✨";}
+function displayName(n){const w=customWords.get(low(n));return w?w.name:n;}
+function isCustom(n){return !baseNames.has(low(n));}
+function lookup(a,b){const k=pairKey(a,b);if(baseMap.has(k))return baseMap.get(k);const c=customRecipes.get(k);return c?c.result:null;}
+
+// ===== Fortschritt (pro Gerät) =====
+const SAVE="indicraft-online-v1";
+let found=[]; let newest=null;
+try{const s=JSON.parse(localStorage.getItem(SAVE)||"null");if(Array.isArray(s))found=s.filter(x=>typeof x==="string");}catch{}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(found));}catch{}}
+function has(n){return found.some(f=>low(f)===low(n));}
+function discover(n){if(!has(n)){found.push(n);save();return true;}return false;}
+function startWords(){return [...BASE_START,...[...customWords.values()].filter(w=>w.start).map(w=>w.name)];}
+function ensureStarts(){let ch=false;for(const s of startWords())if(!has(s)){found.push(s);ch=true;}if(ch)save();}
+ensureStarts();
+
+// ===== Darstellung =====
+function chip(name){
+  const d=document.createElement("div");d.className="el";d.dataset.name=name;
+  const e=document.createElement("span");e.textContent=emojiOf(name);
+  const t=document.createElement("span");t.textContent=displayName(name);
+  d.append(e,t);
+  if(isCustom(name)){const o=document.createElement("span");o.className="own";d.append(o);}
+  return d;
+}
+function allKnownCount(){
+  const s=new Set(baseNames);
+  customWords.forEach((w,k)=>s.add(k));
+  customRecipes.forEach(r=>s.add(low(r.result)));
+  return s.size;
+}
+function renderSidebar(){
+  const q=low(searchEl.value);
+  itemsEl.textContent="";
+  for(const n of found){
+    if(q&&!low(n).includes(q))continue;
+    const c=chip(n);if(n===newest)c.classList.add("new");
+    c.addEventListener("pointerdown",e=>startDrag(e,n,null));
+    itemsEl.appendChild(c);
+  }
+  $("count").textContent=`${found.length} / ${allKnownCount()} entdeckt`;
+}
+function refreshCanvas(){canvas.querySelectorAll(".floating").forEach(c=>{const n=c.dataset.name;c.firstChild.textContent=emojiOf(n);c.children[1].textContent=displayName(n);});}
+let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("show"),2400);}
+
+function spawn(name,x,y){
+  const c=chip(name);c.classList.add("floating");canvas.appendChild(c);
+  c.style.left=(x-c.offsetWidth/2)+"px";c.style.top=(y-c.offsetHeight/2)+"px";
+  c.addEventListener("pointerdown",e=>startDrag(e,name,c));
+  c.addEventListener("dblclick",()=>{const r=c.getBoundingClientRect(),cr=canvas.getBoundingClientRect();spawn(name,r.left-cr.left+r.width/2+22,r.top-cr.top+r.height/2+22);});
+  return c;
+}
+
+// ===== Ziehen & Kombinieren =====
+let drag=null;
+function startDrag(e,name,existing){
+  if(e.button!==undefined&&e.button!==0)return;
+  e.preventDefault();
+  const cr=canvas.getBoundingClientRect();
+  const el=existing||spawn(name,e.clientX-cr.left,e.clientY-cr.top);
+  const r=el.getBoundingClientRect();
+  drag={el,name,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,moved:false,fromSidebar:!existing,target:null};
+  el.classList.add("dragging");canvas.appendChild(el);
+  window.addEventListener("pointermove",onMove);
+  window.addEventListener("pointerup",onUp,{once:true});
+  window.addEventListener("pointercancel",onUp,{once:true});
+}
+function findTarget(el){
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+  for(const o of canvas.querySelectorAll(".floating")){if(o===el)continue;const q=o.getBoundingClientRect();
+    if(!(r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top))continue;
+    const d=Math.hypot(cx-(q.left+q.width/2),cy-(q.top+q.height/2));if(d<bd){bd=d;best=o;}}
+  return best;
+}
+function onMove(e){
+  if(!drag)return;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)drag.moved=true;
+  const cr=canvas.getBoundingClientRect();
+  drag.el.style.left=(e.clientX-cr.left-drag.dx)+"px";drag.el.style.top=(e.clientY-cr.top-drag.dy)+"px";
+  const t=findTarget(drag.el);
+  if(t!==drag.target){drag.target?.classList.remove("hover-target");t?.classList.add("hover-target");drag.target=t;}
+}
+function onUp(e){
+  window.removeEventListener("pointermove",onMove);
+  if(!drag)return;const {el,name,target,fromSidebar,moved}=drag;drag=null;
+  el.classList.remove("dragging");target?.classList.remove("hover-target");
+  const cr=canvas.getBoundingClientRect(),sb=$("sidebar").getBoundingClientRect();
+  const overSide=e.clientX>=sb.left&&e.clientX<=sb.right&&e.clientY>=sb.top&&e.clientY<=sb.bottom;
+  if(fromSidebar&&!moved){el.remove();spawn(name,cr.width/2+(Math.random()-.5)*160,cr.height/2+(Math.random()-.5)*120).classList.add("pop");return;}
+  if(overSide){el.remove();return;}
+  if(target)combine(el,target);
+}
+function placeResult(a,b,result){
+  const br=b.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
+  const x=br.left-cr.left+br.width/2,y=br.top-cr.top+br.height/2;
+  a.remove();b.remove();spawn(result,x,y).classList.add("pop");
+  if(discover(result)){newest=result;renderSidebar();toast(`Neu entdeckt: ${emojiOf(result)} ${displayName(result)}`);}
+}
+function combine(a,b){
+  const A=a.dataset.name,B=b.dataset.name;
+  const res=lookup(A,B);
+  if(res){placeResult(a,b,res);return;}
+  if(!isCustom(A)&&!isCustom(B)){
+    b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast("Da passiert nichts…");return;
+  }
+  openRecipeDialog(A,B,a,b);
+}
+
+// ===== Dialoge =====
+function closeModal(){modal.hidden=true;modal.textContent="";}
+modal.addEventListener("pointerdown",e=>{if(e.target===modal)closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});
+
+function wordForm(title,intro,pairNames,onSave,suggest=""){
+  modal.textContent="";
+  const card=document.createElement("form");card.className="card";
+  const h=document.createElement("h2");h.textContent=title;card.append(h);
+  if(pairNames){const p=document.createElement("div");p.className="pair";
+    p.append(chip(pairNames[0]),document.createTextNode("+"),chip(pairNames[1]),document.createTextNode("="));card.append(p);}
+  const ip=document.createElement("p");ip.textContent=intro;card.append(ip);
+  const row=document.createElement("div");row.className="row";
+  row.innerHTML='<label>Icon<input id="f-emoji" class="emo" maxlength="8" placeholder="✨"></label><label>Wort<input id="f-name" maxlength="40" placeholder="z. B. Bahnhof Oerlikon" required></label>';
+  card.append(row);
+  const err=document.createElement("div");err.className="err";card.append(err);
+  const act=document.createElement("div");act.className="actions";
+  act.innerHTML='<button type="button" class="btn" id="f-cancel">Abbrechen</button><button type="submit" class="btn primary" id="f-save">Speichern</button>';
+  card.append(act);modal.append(card);modal.hidden=false;
+  const nameIn=$("f-name"),emoIn=$("f-emoji");nameIn.value=suggest;
+  nameIn.addEventListener("input",()=>{const w=customWords.get(low(nameIn.value))||(BASE_EMOJI[norm(nameIn.value)]&&{emoji:BASE_EMOJI[norm(nameIn.value)]});if(w&&!emoIn.value)emoIn.placeholder=w.emoji||"✨";});
+  setTimeout(()=>nameIn.focus(),30);
+  $("f-cancel").onclick=closeModal;
+  card.addEventListener("submit",async e=>{
+    e.preventDefault();const name=norm(nameIn.value);const emoji=norm(emoIn.value);
+    if(!name){err.textContent="Bitte ein Wort eingeben.";return;}
+    if(!db){err.textContent="Keine Verbindung zum Speicher – bitte später nochmal.";return;}
+    $("f-save").disabled=true;err.textContent="";
+    try{await onSave(name,emoji);closeModal();}
+    catch(x){$("f-save").disabled=false;err.textContent=x&&x.code==="invalid_argument"?"Du hast keine Berechtigung zum Speichern.":"Speichern hat nicht geklappt. Nochmal versuchen?";}
+  });
+}
+
+async function saveWord(name,emoji,start){
+  const k=low(name);const existing=customWords.get(k);
+  if(baseNames.has(k)&&!start)return Object.keys(BASE_EMOJI).find(x=>low(x)===k)||name;
+  const doc={name:existing?existing.name:name,emoji:emoji||(existing&&existing.emoji)||"✨",start:!!(start||(existing&&existing.start)),updated:new Date().toISOString()};
+  await db.doc("words/w"+hash(k)).set(doc);
+  customWords.set(k,doc);
+  return doc.name;
+}
+
+function openRecipeDialog(A,B,a,b){
+  if(!canWrite){toast("Du kannst hier keine neuen Rezepte erstellen.");return;}
+  wordForm("Neue Kombination!","Diese Kombination gibt es noch nicht. Was soll rauskommen?",[A,B],async(name,emoji)=>{
+    const result=await saveWord(name,emoji,false);
+    const k=pairKey(A,B);
+    const rec={a:displayName(A),b:displayName(B),result,created:new Date().toISOString()};
+    await db.doc("recipes/r"+hash(k)).set(rec);
+    customRecipes.set(k,rec);
+    placeResult(a,b,result);renderSidebar();
+  });
+}
+$("addStart").onclick=()=>{
+  if(!canWrite){toast("Du kannst hier keine Startwörter erstellen.");return;}
+  wordForm("Neues Startwort","Startwörter sind von Anfang an da – für alle, die spielen.",null,async(name,emoji)=>{
+    if(baseNames.has(low(name)))throw {code:"dup"};
+    const n=await saveWord(name,emoji,true);discover(n);newest=n;renderSidebar();toast(`Startwort hinzugefügt: ${emojiOf(n)} ${n}`);
+  });
+};
+
+// Rezeptbuch
+$("bookBtn").onclick=()=>{
+  modal.textContent="";
+  const card=document.createElement("div");card.className="card";
+  const h=document.createElement("h2");h.textContent="Rezeptbuch";card.append(h);
+  const p=document.createElement("p");p.textContent=`${customRecipes.size} eigene Kombinationen, ${[...customWords.values()].filter(w=>w.start).length} eigene Startwörter. Die Natur-Rezepte sind fest eingebaut.`;card.append(p);
+  const list=document.createElement("div");list.className="book";
+  const starts=[...customWords.entries()].filter(([,w])=>w.start);
+  for(const [k,w] of starts){const r=document.createElement("div");const s=document.createElement("span");s.textContent=`Startwort: ${w.emoji} ${w.name}`;r.append(s);
+    if(canWrite){const del=document.createElement("button");del.textContent="Entfernen";del.onclick=async()=>{try{await db.doc("words/w"+hash(k)).update({start:false});w.start=false;r.remove();}catch{toast("Konnte nicht entfernen.");}};r.append(del);}list.append(r);}
+  const recs=[...customRecipes.entries()].sort((x,y)=>(y[1].created||"").localeCompare(x[1].created||""));
+  for(const [k,rc] of recs){const r=document.createElement("div");const s=document.createElement("span");
+    s.textContent=`${emojiOf(rc.a)} ${rc.a} + ${emojiOf(rc.b)} ${rc.b} = ${emojiOf(rc.result)} ${rc.result}`;r.append(s);
+    if(canWrite){const del=document.createElement("button");del.textContent="Löschen";del.onclick=async()=>{try{await db.doc("recipes/r"+hash(k)).delete();customRecipes.delete(k);r.remove();renderSidebar();}catch{toast("Konnte nicht löschen.");}};r.append(del);}
+    list.append(r);}
+  if(!starts.length&&!recs.length){const e=document.createElement("p");e.textContent="Noch leer. Kombiniere ein eigenes Wort mit irgendwas – dann landet das Rezept hier.";list.append(e);}
+  card.append(list);
+  const act=document.createElement("div");act.className="actions";const c=document.createElement("button");c.className="btn";c.textContent="Schliessen";c.onclick=closeModal;act.append(c);card.append(act);
+  modal.append(card);modal.hidden=false;
+};
+
+// ===== Buttons =====
+$("clear").onclick=()=>canvas.querySelectorAll(".floating").forEach(n=>n.remove());
+$("reset").onclick=()=>{
+  modal.textContent="";const card=document.createElement("div");card.className="card";
+  card.innerHTML='<h2>Neu anfangen?</h2><p>Dein entdeckter Fortschritt auf diesem Gerät wird gelöscht. Die gespeicherten Rezepte bleiben für alle erhalten.</p><div class="actions"><button class="btn" id="r-no">Abbrechen</button><button class="btn primary" id="r-yes">Neu starten</button></div>';
+  modal.append(card);modal.hidden=false;$("r-no").onclick=closeModal;
+  $("r-yes").onclick=()=>{found=[];ensureStarts();newest=null;save();canvas.querySelectorAll(".floating").forEach(n=>n.remove());renderSidebar();closeModal();};
+};
+searchEl.addEventListener("input",renderSidebar);
+renderSidebar();
+
+// ===== Gemeinsamer Speicher =====
+(async()=>{
+  const timer=setTimeout(()=>{statusEl.textContent="Speicher nicht erreichbar";},10000);
+  const d=await window.claude?.use?.("db").catch(()=>null);
+  if(!d){clearTimeout(timer);statusEl.textContent="Offline – nur Natur-Rezepte";canWrite=false;return;}
+  db=d;
+  try{const u=await window.claude.use("user");const c=await u?.can?.("data.write");if(c===false)canWrite=false;}catch{}
+  let gotW=false,gotR=false;
+  const ready=()=>{if(gotW&&gotR){clearTimeout(timer);statusEl.textContent=canWrite?"Gespeichert für alle":"Nur spielen";}};
+  db.collection("words").onSnapshot(s=>{
+    customWords=new Map();s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.name==="string")customWords.set(low(v.name),{name:v.name,emoji:typeof v.emoji==="string"?v.emoji:"✨",start:!!v.start});});
+    if(!s.metadata.fromCache)gotW=true;ensureStarts();renderSidebar();refreshCanvas();ready();
+  },()=>{statusEl.textContent="Speicher-Fehler";});
+  db.collection("recipes").onSnapshot(s=>{
+    customRecipes=new Map();s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.a==="string"&&typeof v.b==="string"&&typeof v.result==="string")customRecipes.set(pairKey(v.a,v.b),{a:v.a,b:v.b,result:v.result,created:v.created});});
+    if(!s.metadata.fromCache)gotR=true;renderSidebar();ready();
+  },()=>{statusEl.textContent="Speicher-Fehler";});
+})();
+}
+</script>
