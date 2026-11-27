@@ -50,6 +50,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .el{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;background:var(--chip);border:1px solid var(--line);border-radius:16px;font-size:18px;font-weight:800;cursor:grab;white-space:nowrap;touch-action:none;box-shadow:var(--shadow)}
 .el:hover{background:var(--chip2)}
 .el.new{border-color:var(--green);box-shadow:0 0 0 2px var(--gline)}
+#items .el{touch-action:pan-y}
+#items{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .el .own{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .floating{position:absolute;z-index:5;border-color:var(--gline)}
 .dragging{z-index:100;cursor:grabbing;box-shadow:0 8px 22px rgba(30,50,30,.18)}
@@ -210,7 +212,7 @@ function renderSidebar(){
   for(const n of list){
     if(q&&!low(displayName(n)).includes(q))continue;
     const c=chip(n);if(n===newest)c.classList.add("new");
-    c.addEventListener("pointerdown",e=>startDrag(e,n,null));
+    c.addEventListener("pointerdown",e=>sidebarDown(e,n));
     itemsEl.appendChild(c);
   }
   $("num").title=`${found.length} von ${allKnownCount()} entdeckt`;
@@ -260,19 +262,31 @@ function onUp(e){
   el.classList.remove("dragging");target?.classList.remove("hover-target");
   const cr=canvas.getBoundingClientRect(),sb=$("sidebar").getBoundingClientRect();
   const overSide=e.clientX>=sb.left&&e.clientX<=sb.right&&e.clientY>=sb.top&&e.clientY<=sb.bottom;
-  if(!moved){
-    const now=Date.now();
-    if(lastTap&&lastTap.name===name&&now-lastTap.t<450){
-      if(fromSidebar)el.remove();
-      lastTap.spawned?.remove();lastTap=null;openEditDialog(name);return;
-    }
-    if(fromSidebar){el.remove();const sp=spawn(name,cr.width/2+(Math.random()-.5)*160,cr.height/2+(Math.random()-.5)*120);sp.classList.add("pop");lastTap={name,t:now,spawned:sp};}
-    else lastTap={name,t:now,spawned:null};
-    return;
-  }
+  if(!moved){tapItem(name,fromSidebar,fromSidebar?el:null);return;}
   if(overSide){el.remove();return;}
   if(target)combine(el,target);
 }
+// Antippen: einmal = auf die Fläche, zweimal schnell = bearbeiten
+function tapItem(name,fromSidebar,el){
+  const cr=canvas.getBoundingClientRect(),now=Date.now();
+  if(lastTap&&lastTap.name===name&&now-lastTap.t<450){
+    el?.remove();lastTap.spawned?.remove();lastTap=null;openEditDialog(name);return;
+  }
+  if(fromSidebar){el?.remove();const sp=spawn(name,cr.width/2+(Math.random()-.5)*160,cr.height/2+(Math.random()-.5)*120);sp.classList.add("pop");lastTap={name,t:now,spawned:sp};}
+  else lastTap={name,t:now,spawned:null};
+}
+// Wortliste: am Handy hoch/runter wischen = scrollen, zur Seite ziehen oder lange drücken = ziehen
+function sidebarDown(e,n){
+  if(e.pointerType==="mouse"){startDrag(e,n,null);return;}
+  const p={x:e.clientX,y:e.clientY,id:e.pointerId};
+  const done=()=>{clearTimeout(p.timer);window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",done);};
+  const begin=(ev,moved)=>{done();startDrag({clientX:ev.clientX,clientY:ev.clientY,button:0,preventDefault(){}},n,null);if(drag){drag.moved=moved;if(moved)onMove(ev);}};
+  const mv=ev=>{if(ev.pointerId!==p.id)return;const dx=ev.clientX-p.x,dy=ev.clientY-p.y;if(Math.hypot(dx,dy)<8)return;if(Math.abs(dx)>Math.abs(dy))begin(ev,true);else done();};
+  const up=ev=>{if(ev.pointerId!==p.id)return;done();tapItem(n,true,null);};
+  p.timer=setTimeout(()=>begin(p,false),380);
+  window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",done);
+}
+document.addEventListener("touchmove",e=>{if(drag)e.preventDefault();},{passive:false});
 function placeResult(a,b,result){
   const br=b.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
   const x=br.left-cr.left+br.width/2,y=br.top-cr.top+br.height/2;
