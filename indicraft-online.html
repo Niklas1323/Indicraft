@@ -1,16 +1,16 @@
-<title>Indicraft</title>
+<title>Currycraft</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion, freundlich und aufgeräumt (Spiel)
-   IDEA Basteltisch mit grünem Blatt als Marke
+   IDEA Basteltisch mit Curry-Schale als Marke, nur hell
    PICTURE die Spielfläche selbst
    COLOUR weiss, fast schwarz, Blattgrün mit hellem Grün-Ton
    TYPE Nunito (rund, fett)
    LAYOUT Fläche links mit Logo oben rechts, Wortliste als runde Karte rechts; Handy: Karte unten */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141714);--panel:light-dark(#ffffff,#1c201c);--line:light-dark(#e6e8e4,#303630);--ink:light-dark(#1b1f1b,#eef2ec);--muted:light-dark(#7a8077,#9aa396);--chip:light-dark(#ffffff,#232823);--chip2:light-dark(#f5f8f3,#2b312b);--green:light-dark(#3e9a2c,#7fd36a);--tint:light-dark(#eaf6e4,#223322);--gline:light-dark(#cfe6c5,#3a5a34);--dot:light-dark(#e9ebe7,#262b26);--shade:light-dark(rgba(20,30,20,.35),rgba(0,0,0,.6));--shadow:light-dark(0 2px 6px rgba(30,50,30,.08),0 2px 6px rgba(0,0,0,.4))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -19,7 +19,8 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #canvas{position:relative;flex:1;margin:-12px 0 calc(-1*max(12px,env(safe-area-inset-bottom,0px)));overflow:hidden;touch-action:none;background-image:radial-gradient(var(--dot) 1.6px,transparent 1.6px);background-size:28px 28px}
 #brand{position:absolute;top:max(22px,env(safe-area-inset-top,0px));right:22px;display:flex;align-items:center;gap:10px;font-size:34px;font-weight:700;letter-spacing:-.02em;pointer-events:none}
-#brand b{color:var(--green);font-weight:900}
+#brand b{color:#e57c00;font-weight:900}
+#brand i{font-style:normal;color:var(--green)}
 #brand svg{width:40px;height:40px}
 #status{position:absolute;top:max(26px,env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));font-size:13px;color:var(--muted);pointer-events:none}
 #leftTools,#rightTools{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,0px));display:flex;gap:12px}
@@ -84,7 +85,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="leaf" viewBox="0 0 48 48"><path d="M8 40C8 20 20 8 42 6c0 22-12 34-30 34" style="fill:var(--green)"/><path d="M10 38C18 28 26 20 36 12" fill="none" style="stroke:var(--bg)" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><path d="M8 40 4 44" style="stroke:var(--green)" stroke-width="3.4" stroke-linecap="round"/></symbol>
+  <symbol id="curry" viewBox="0 0 48 48"><path d="M18 3c-3 3.5 3 5.5 0 9.5M25 1c-3 3.5 3 5.5 0 9.5M32 3c-3 3.5 3 5.5 0 9.5" fill="none" stroke="#c4c4c4" stroke-width="2" stroke-linecap="round"/><ellipse cx="24" cy="22" rx="19" ry="5.5" fill="#f29a2e"/><path d="M14 21c2-1 4 1 6 0M27 23c2-1 4 1 6 0" stroke="#d4710e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M29 21c4-5 10-5 12-3-3 4-8 5-12 3z" fill="#138808"/><path d="M5 22h38c0 11-8.5 18-19 18S5 33 5 22z" fill="#1e3a8a"/><path d="M6.3 27h35.4" stroke="#ffffff" stroke-width="2.2" opacity=".9"/><circle cx="24" cy="33" r="3.6" fill="none" stroke="#ffffff" stroke-width="1.6"/><rect x="16" y="40" width="16" height="3.4" rx="1.7" fill="#1e3a8a"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
@@ -101,14 +102,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <div id="canvas">
   <div id="status">Verbinde…</div>
-  <div id="brand"><svg><use href="#leaf"/></svg><span><b>Indi</b>craft</span></div>
+  <div id="brand"><svg><use href="#curry"/></svg><span><b>Curry</b><i>craft</i></span></div>
   <div id="toast"></div>
   <div id="leftTools">
     <button class="pill" id="bookBtn"><svg class="i"><use href="#i-book"/></svg>Rezeptbuch</button>
     <button class="round" id="reset" title="Neustart" aria-label="Neustart"><svg class="i"><use href="#i-reset"/></svg></button>
   </div>
   <div id="rightTools">
-    <button class="round" id="themeBtn" title="Hell / Dunkel" aria-label="Hell / Dunkel"><svg class="i"><use id="themeIcon" href="#i-moon"/></svg></button>
     <button class="round" id="clear" title="Fläche aufräumen" aria-label="Fläche aufräumen"><svg class="i"><use href="#i-broom"/></svg></button>
   </div>
 </div>
@@ -385,11 +385,6 @@ function syncSort(){
 $("sortBtn").onclick=()=>{sortKey=sortKey==="time"?"az":"time";sortDir=sortKey==="az"?"asc":"desc";syncSort();};
 $("dirBtn").onclick=()=>{sortDir=sortDir==="desc"?"asc":"desc";syncSort();};
 $("ownBtn").onclick=()=>{ownOnly=!ownOnly;syncSort();};
-const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-function applyTheme(t){if(t)document.documentElement.dataset.theme=t;$("themeIcon").setAttribute("href",isDark()?"#i-sun":"#i-moon");}
-let theme=null;try{theme=localStorage.getItem("indicraft-theme");}catch{}
-applyTheme(theme);
-$("themeBtn").onclick=()=>{theme=isDark()?"light":"dark";try{localStorage.setItem("indicraft-theme",theme);}catch{}applyTheme(theme);};
 syncSort();
 
 // ===== Gemeinsamer Speicher =====
