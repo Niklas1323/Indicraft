@@ -365,9 +365,25 @@ const ALIASES={
   "Sabbicrack":"Theo Sabbioni"
 };
 function aliasBase(n){for(const [k,v] of Object.entries(ALIASES))if(low(resolveId(k))===low(n))return resolveId(v);return null;}
+// Kette der Verwandten: das Wort selbst, dann Crack-Verwandte, dann Stammwörter (über mehrere Stufen)
+function relChain(n,depth=0){
+  const out=[n];if(depth>4)return out;
+  const add=x=>{if(x&&!out.some(o=>low(o)===low(x)))out.push(x);};
+  const cb=typeof baseOfCrack!=="undefined"?baseOfCrack.get(low(n)):null;
+  if(cb){ // n ist die Crack-Version von cb → Crack-Versionen von cb's Verwandten
+    for(const x of relChain(cb,depth+1)){const c=crackOfBase.get(low(x));if(c)add(c);}
+  }
+  const ab=aliasBase(n);
+  if(ab)for(const x of relChain(ab,depth+1))add(x);
+  if(cb)for(const x of relChain(cb,depth+1))add(x);
+  return out;
+}
 function aliasLookup(A,B){
-  const a0=aliasBase(A),b0=aliasBase(B);
-  for(const [x,y] of [[a0,B],[A,b0],[a0,b0]])if(x&&y){const r=lookup(x,y);if(r)return r;}
+  const ca=relChain(A),cb=relChain(B);
+  const pairs=[];
+  for(let i=0;i<ca.length;i++)for(let j=0;j<cb.length;j++)if(i+j>0)pairs.push([i+j,i,j]);
+  pairs.sort((x,y)=>x[0]-y[0]);
+  for(const [,i,j] of pairs){const r=lookup(ca[i],cb[j]);if(r)return r;}
   return null;
 }
 // ===== Crack-Regel =====
