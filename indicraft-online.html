@@ -60,6 +60,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .sugg-t{width:100%;font-size:13px;color:var(--muted)}
 .el.mini{font-size:14px;padding:5px 10px;cursor:pointer;box-shadow:none;touch-action:auto}
 .el.mini.pick{border-color:var(--green);background:var(--tint)}
+.card label.check{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);cursor:pointer}
+.card label.check input{width:22px;height:22px;accent-color:var(--green);margin:0;flex:none}
 .el .own{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .floating{position:absolute;z-index:5;border-color:var(--gline)}
 .dragging{z-index:100;cursor:grabbing;box-shadow:0 8px 22px rgba(30,50,30,.18)}
@@ -417,14 +419,18 @@ function openEditDialog(name){
   if(!canWrite){toast("Du kannst hier nichts bearbeiten.");return;}
   const k=low(name);const w=customWords.get(k);
   const id=w?w.name:(Object.keys(BASE_EMOJI).find(x=>low(x)===k)||name);
-  const extra=w&&w.start&&!isProtected(id)?{label:"Startwort entfernen",run:async()=>{await db.doc("words/w"+hash(k)).update({start:false});found=found.filter(f=>low(f)!==k);save();canvas.querySelectorAll(".floating").forEach(c=>{if(low(c.dataset.name)===k)c.remove();});renderSidebar();toast(`${displayName(id)} entfernt`);}}:null;
-  wordForm("Wort bearbeiten","Name und Icon ändern – gilt für alle, die spielen.",null,async(newName,emoji)=>{
-    const doc={name:id,emoji:emoji||emojiOf(id),start:!!(w&&w.start),updated:new Date().toISOString()};
+  wordForm("Wort bearbeiten","Name, Icon und Startwort ändern – gilt für alle, die spielen.",null,async(newName,emoji)=>{
+    const doc={name:id,emoji:emoji||emojiOf(id),start:isProtected(id)||$("f-start").checked,updated:new Date().toISOString()};
     if(newName!==id)doc.label=newName;
     await db.doc("words/w"+hash(k)).set(doc);
     customWords.set(k,{name:id,label:doc.label||"",emoji:doc.emoji,start:doc.start});
     renderSidebar();refreshCanvas();toast(`Gespeichert: ${doc.emoji} ${newName}`);
-  },displayName(id),emojiOf(id),extra);
+  },displayName(id),emojiOf(id));
+  const lab=document.createElement("label");lab.className="check";
+  const cb=document.createElement("input");cb.type="checkbox";cb.id="f-start";cb.checked=!!(w&&w.start)||isProtected(id);
+  const tx=document.createElement("span");tx.textContent=isProtected(id)?"Startwort (fest, kann nicht geändert werden)":"Startwort – alle haben es von Anfang an";
+  if(isProtected(id))cb.disabled=true;
+  lab.append(cb,tx);$("f-name").closest(".row").after(lab);
 }
 
 // Rezeptbuch
