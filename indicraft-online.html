@@ -22,9 +22,20 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #brand b{color:#e57c00;font-weight:900}
 #brand i{font-style:normal;color:var(--green)}
 #brand svg{width:54px;height:36px;border-radius:4px;overflow:hidden}
-#challenge{position:absolute;top:max(52px,env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap;z-index:6;pointer-events:none;font-size:15px}
+#challenge{transition:transform .5s cubic-bezier(.5,0,.3,1),opacity .4s;position:absolute;top:max(52px,env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap;z-index:6;font-size:15px}
+#challenge.up{transform:translateY(-180%);opacity:0;pointer-events:none}
+#chHint{width:32px;height:32px;border-radius:50%;border:1px solid #f3d9a6;background:#fff8e6;color:#d88a00;display:grid;place-items:center;padding:0}
+#chHint svg{width:17px;height:17px}
+#chHint:hover{background:#ffefc4}
+#chHint:active{transform:scale(.9)}
+#chHint.glow{animation:glow .5s}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(255,190,40,.7)}100%{box-shadow:0 0 0 12px rgba(255,190,40,0)}}
+#chArrow{position:absolute;top:max(52px,env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px));width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);display:grid;place-items:center;z-index:6;padding:0;animation:arrowIn .35s ease-out}
+@keyframes arrowIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media (max-width:700px){#chArrow{left:12px;top:max(48px,env(safe-area-inset-top,0px))}}
 #challenge .ch-k{font-size:12px;font-weight:800;color:#e57c00}
 #challenge .ch-t b{font-weight:900}
+#chState:empty{display:none}
 #chState{padding:4px 10px;border-radius:999px;background:var(--chip2);color:var(--muted);font-size:13px;font-weight:800}
 #challenge.done{border-color:var(--gline);background:var(--tint)}
 #challenge.done #chState{background:var(--green);color:#fff}
@@ -129,7 +140,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <div id="canvas">
   <div id="status">Verbinde…</div>
-  <div id="challenge"><span class="ch-k">Tägliche Challenge</span><span class="ch-t">Finde <b id="chWord">Blowycrack</b></span><span id="chState"></span></div>
+  <div id="challenge"><span class="ch-k">Tägliche Challenge</span><span class="ch-t">Finde <b id="chWord">Blowycrack</b></span><span id="chState"></span><button id="chHint" title="Tipp holen" aria-label="Tipp holen"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button></div>
+  <button id="chArrow" title="Challenge zeigen" aria-label="Challenge zeigen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="brand"><svg viewBox="0 0 60 40"><use href="#flag"/></svg><span><b>Curry</b><i>craft</i></span></div>
   <div id="toast"></div>
   <div id="leftTools">
@@ -240,7 +252,7 @@ function renderSidebar(){
   $("num").title=`${found.length} von ${allKnownCount()} entdeckt`;
 }
 function refreshCanvas(){canvas.querySelectorAll(".floating").forEach(c=>{const n=c.dataset.name;c.firstChild.textContent=emojiOf(n);c.children[1].textContent=displayName(n);c.classList.toggle("start",isStart(n));});}
-let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("show"),2400);}
+let tt;function toast(m,ms=2400){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("show"),ms);}
 
 function spawn(name,x,y){
   const c=chip(name);c.classList.add("floating");canvas.appendChild(c);
@@ -501,7 +513,7 @@ function chLoad(){try{return JSON.parse(localStorage.getItem(CH_KEY)||"null")||{
 function renderChallenge(){
   const st=chLoad(),today=dayStr(new Date()),done=st.last===today;
   $("chWord").textContent=`${emojiOf(CHALLENGE)} ${displayName(CHALLENGE)}`;
-  $("chState").textContent=done?`✓ Geschafft${st.streak>1?` · ${st.streak} Tage in Folge`:""}`:"Heute offen";
+  $("chState").textContent=done?`✓ Geschafft${st.streak>1?` · ${st.streak} Tage in Folge`:""}`:"";
   $("challenge").classList.toggle("done",done);
 }
 function completeChallenge(){
@@ -510,11 +522,38 @@ function completeChallenge(){
   const y=new Date(now);y.setDate(y.getDate()-1);
   const streak=st.last===dayStr(y)?(st.streak||1)+1:1;
   try{localStorage.setItem(CH_KEY,JSON.stringify({last:today,streak}));}catch{}
-  renderChallenge();
+  renderChallenge();showChallenge();
   const c=$("challenge");c.classList.remove("win");void c.offsetWidth;c.classList.add("win");
   setTimeout(()=>toast(`🏆 Challenge geschafft! ${emojiOf(CHALLENGE)} ${displayName(CHALLENGE)} gefunden${streak>1?` – ${streak} Tage in Folge`:""}`),2500);
 }
-renderChallenge();
+let chTimer=null;
+function showChallenge(){$("challenge").classList.remove("up");$("chArrow").hidden=true;clearTimeout(chTimer);chTimer=setTimeout(hideChallenge,7000);}
+function hideChallenge(){$("challenge").classList.add("up");chTimer=setTimeout(()=>{$("chArrow").hidden=false;},450);}
+$("chArrow").onclick=showChallenge;
+// Tipps: zeigt die Schritte zum Ziel, jeder Klick den nächsten
+let hintIdx=0;
+function hintSteps(){
+  const goal=low(CHALLENGE);
+  const have=new Set([...found,...startWords()].map(low));
+  const recs=[...customRecipes.values()];
+  const how=new Map(),avail=new Set(have);let ch=true;
+  while(ch){ch=false;for(const r of recs){const k=low(r.result);if(avail.has(k))continue;if(avail.has(low(r.a))&&avail.has(low(r.b))){avail.add(k);how.set(k,r);ch=true;}}}
+  if(have.has(goal)){const r=recs.find(r=>low(r.result)===goal&&have.has(low(r.a))&&have.has(low(r.b)));return r?[r]:[];}
+  if(!avail.has(goal))return null;
+  const steps=[];const need=k=>{if(have.has(k))return;const r=how.get(k);need(low(r.a));need(low(r.b));if(!steps.includes(r))steps.push(r);};
+  need(goal);return steps;
+}
+const w2=n=>`${emojiOf(n)} ${displayName(n)}`;
+$("chHint").onclick=()=>{
+  showChallenge();
+  const b=$("chHint");b.classList.remove("glow");void b.offsetWidth;b.classList.add("glow");
+  const steps=hintSteps();
+  if(steps===null||!steps.length){toast(`💡 Für ${w2(CHALLENGE)} gibt es im Moment noch keinen Weg.`,3500);return;}
+  const i=hintIdx%steps.length;hintIdx++;
+  const r=steps[i];
+  toast(`💡 ${steps.length>1?`Schritt ${i+1}/${steps.length}: `:""}${w2(r.a)} + ${w2(r.b)}${low(r.result)===low(CHALLENGE)?` = ${w2(CHALLENGE)}`:""}`,4000);
+};
+renderChallenge();showChallenge();
 setInterval(renderChallenge,60000);
 
 // ===== Gemeinsamer Speicher =====
